@@ -1,0 +1,32 @@
+---
+import VendorCard from './VendorCard.astro';
+import ZButton from './ui/ZButton.jsx';
+import type { Anbieter } from '../lib/anbieter';
+interface Props { list: Anbieter[] }
+const { list } = Astro.props;
+const elite = list.filter((a) => a.data.paket === 'elite');
+const premium = list.filter((a) => a.data.paket === 'premium');
+const basic = list.filter((a) => a.data.paket === 'basic');
+---
+<div class="results" data-results>
+  {elite.length > 0 && <div class="r-elite">{elite.map((a, i) => <VendorCard a={a} variant="feature" eager={i === 0} />)}</div>}
+  {premium.length > 0 && <div class="r-premium">{premium.map((a) => <VendorCard a={a} variant="card" />)}</div>}
+  {basic.length > 0 && <div class="r-basic">{basic.map((a) => <VendorCard a={a} variant="row" />)}</div>}
+  <div class="empty" data-empty hidden={list.length > 0}>
+    <p class="tr">Burada güzel bir şey doğuyor.</p>
+    <h2>Hier entsteht etwas Schönes.</h2>
+    <p>Für diese Auswahl gibt es noch keine Anbieter. Kennen Sie jemanden, der hierher gehört? Oder sind Sie es selbst?</p>
+    <ZButton client:visible href="/fuer-anbieter/#gruendungspartner" variant="secondary">Gründungspartner werden</ZButton>
+  </div>
+</div>
+<style>
+  .results { display: grid; gap: clamp(32px, 4vw, 56px); }
+  .r-elite { display: grid; gap: 28px; }
+  .r-premium { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(20px, 2.4vw, 32px); }
+  .r-basic { border-top: 1px solid var(--champagner); }
+  .empty { padding: clamp(40px, 6vw, 72px) 0; max-width: 56ch; }
+  .empty .tr { color: var(--bronze); margin: 0 0 8px; }
+  .empty h2 { margin-bottom: 14px; }
+  @media (max-width: 1000px) { .r-premium { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 600px) { .r-premium { grid-template-columns: minmax(0, 1fr); } }
+</style>

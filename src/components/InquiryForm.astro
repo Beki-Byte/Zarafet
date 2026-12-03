@@ -1,0 +1,34 @@
+---
+import ZButton from './ui/ZButton.jsx';
+import { SITE, formReady } from '../data/site';
+interface Props { anbieter: string }
+const { anbieter } = Astro.props;
+---
+<form class="form" data-zform data-ready={String(formReady())} action={SITE.formEndpoint} method="POST" data-ok="Vielen Dank für Ihre Anfrage. Wir leiten sie an den Anbieter weiter und Sie erhalten eine Bestätigung per E-Mail.">
+  <input type="hidden" name="anbieter" value={anbieter} />
+  <input type="hidden" name="_subject" value={`ZARAFET Anfrage: ${anbieter}`} />
+  <input type="text" name="_gotcha" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true" />
+  <div class="row2">
+    <div class="field"><label for="i-name">Ihr Name *</label><input id="i-name" name="name" required autocomplete="name" /></div>
+    <div class="field"><label for="i-email">E-Mail *</label><input id="i-email" name="email" type="email" required autocomplete="email" /></div>
+  </div>
+  <div class="row2">
+    <div class="field"><label for="i-tel">Telefon</label><input id="i-tel" name="telefon" type="tel" autocomplete="tel" /></div>
+    <div class="field"><label for="i-datum">Wunschdatum</label><input id="i-datum" name="datum" type="date" /></div>
+  </div>
+  <div class="row2">
+    <div class="field"><label for="i-anlass">Anlass</label>
+      <select id="i-anlass" name="anlass"><option>Düğün</option><option>Kına</option><option>Nişan</option><option>Söz</option><option>Sonstiges</option></select>
+    </div>
+    <div class="field"><label for="i-gaeste">Anzahl Gäste (ungefähr)</label><input id="i-gaeste" name="gaeste" inputmode="numeric" /></div>
+  </div>
+  <div class="field"><label for="i-msg">Ihre Nachricht *</label><textarea id="i-msg" name="nachricht" required></textarea></div>
+  <label class="check"><input type="checkbox" name="datenschutz" required /> <span>Ich bin einverstanden, dass ZARAFET meine Angaben zur Bearbeitung der Anfrage verwendet und an diesen Anbieter weitergibt. Mehr in der <a href="/datenschutz/">Datenschutzerklärung</a>. *</span></label>
+  <p class="form-status" hidden tabindex="-1" role="status"></p>
+  <div><ZButton client:visible type="submit" variant="primary">Anfrage senden</ZButton></div>
+</form>
+
+<script>
+  import { initForms } from '../scripts/forms';
+  initForms();
+</script>

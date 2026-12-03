@@ -1,0 +1,38 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageIntro from '../../components/PageIntro.astro';
+import ResultList from '../../components/ResultList.astro';
+import { alleAnbieter, type Anbieter } from '../../lib/anbieter';
+import { KATEGORIEN, kategorie, type Kategorie } from '../../data/kategorien';
+
+// Eine Seite pro Kategorie und Stadt, sobald es dort mindestens einen Anbieter gibt.
+export async function getStaticPaths() {
+  const list = await alleAnbieter();
+  const paths = new Map<string, { k: Kategorie; stadt: string; slug: string; list: Anbieter[] }>();
+  for (const a of list) {
+    const key = `${a.data.kategorie}/${a.stadtSlug}`;
+    if (!paths.has(key)) paths.set(key, { k: kategorie(a.data.kategorie)!, stadt: a.data.stadt, slug: a.stadtSlug, list: [] });
+    paths.get(key)!.list.push(a);
+  }
+  return [...paths.values()].map((p) => ({ params: { kategorie: p.k.slug, stadt: p.slug }, props: p }));
+}
+interface Props { k: Kategorie; stadt: string; list: Anbieter[] }
+const { k, stadt, list } = Astro.props;
+const nurBeispiele = list.every((a) => a.data.beispielprofil);
+const andere = KATEGORIEN.filter((x) => x.slug !== k.slug).slice(0, 5);
+---
+<Base title={`${k.tr} in ${stadt}`} description={`${k.tr} (${k.de}) in ${stadt}: ausgewählte Anbieter für türkische Hochzeiten auf ZARAFET.`} noindex={nurBeispiele}>
+  <PageIntro tr={`${k.tr} · ${stadt}`} titel={`${k.de} in ${stadt}`} text={`Ausgewählte Anbieter für Ihre Hochzeit in ${stadt} und Umgebung. ${k.text}`} />
+  <section class="band--tight" style="padding-top:0">
+    <div class="wrap">
+      <ResultList list={list} />
+      <nav class="more-links" aria-label="Weiter suchen">
+        <a href={`/${k.slug}/`}>{k.tr} in ganz Deutschland</a>
+        {andere.map((x) => <a href={`/anbieter/?kategorie=${x.slug}&ort=${encodeURIComponent(stadt)}`}>{x.tr} in {stadt}</a>)}
+      </nav>
+    </div>
+  </section>
+</Base>
+<style>
+  .more-links { display: flex; flex-wrap: wrap; gap: 10px 24px; margin-top: 56px; padding-top: 24px; border-top: 1px solid var(--champagner); font-size: 15px; }
+</style>

@@ -1,0 +1,16 @@
+---
+import { t } from '../i18n/ui';
+import type { Anbieter } from '../lib/anbieter';
+interface Props { a: Anbieter; nurBeispiel?: boolean }
+const { a, nurBeispiel = false } = Astro.props;
+const d = a.data;
+---
+<span class="badges">
+  {!nurBeispiel && d.paket === 'elite' && <span class="badge badge--elite">{t('badge.elite')}</span>}
+  {!nurBeispiel && d.paket === 'premium' && <span class="badge badge--premium">{t('badge.premium')}</span>}
+  {!nurBeispiel && d.gruendungspartner && <span class="badge badge--gruender">{t('badge.gruender')}</span>}
+  {d.beispielprofil && <span class="badge badge--beispiel">{t('badge.beispiel')}</span>}
+</span>
+<style>
+  .badges { display: flex; flex-wrap: wrap; gap: 6px; }
+</style>

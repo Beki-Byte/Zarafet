@@ -1,0 +1,30 @@
+---
+import Legal from '../layouts/Legal.astro';
+import { SITE } from '../data/site';
+---
+<Legal title="Impressum" description="Impressum von ZARAFET.">
+  <h2>Angaben gemäß § 5 DDG</h2>
+  <p>{SITE.inhaber}<br />{SITE.adresse}</p>
+  <p>[RECHTSFORM, z. B. Einzelunternehmen]<br />[ggf. REGISTERGERICHT UND REGISTERNUMMER]</p>
+
+  <h2>Kontakt</h2>
+  <p>Telefon: {SITE.telefon}<br />E-Mail: <a href={`mailto:${SITE.email}`}>{SITE.email}</a></p>
+
+  <h2>Umsatzsteuer</h2>
+  <p>Umsatzsteuer-Identifikationsnummer gemäß § 27a Umsatzsteuergesetz: [UST-ID, falls vorhanden]</p>
+
+  <h2>Verantwortlich für den Inhalt nach § 18 Abs. 2 MStV</h2>
+  <p>{SITE.inhaber}<br />{SITE.adresse}</p>
+
+  <h2>Verbraucherstreitbeilegung</h2>
+  <p>Wir sind nicht bereit oder verpflichtet, an Streitbeilegungsverfahren vor einer Verbraucherschlichtungsstelle teilzunehmen.</p>
+
+  <h2>Zentrale Kontaktstelle nach dem Digital Services Act</h2>
+  <p>Für Behörden, die EU-Kommission und Nutzer: E-Mail <a href={`mailto:${SITE.email}`}>{SITE.email}</a>. Kommunikation auf Deutsch oder Englisch. Hinweise auf rechtswidrige Inhalte können Sie direkt über <a href="/eintrag-melden/">Eintrag melden</a> senden.</p>
+
+  <h2>Haftung für Inhalte und Links</h2>
+  <p>Die Profile werden von den jeweiligen Anbietern bereitgestellt. Für deren Inhalte sind die Anbieter verantwortlich. Wir prüfen Einträge vor der Veröffentlichung und entfernen rechtswidrige Inhalte, sobald wir davon Kenntnis erlangen. Für Inhalte externer Websites, auf die wir verlinken, sind ausschließlich deren Betreiber verantwortlich.</p>
+
+  <h2>Bildnachweise</h2>
+  <p>[BILDNACHWEISE, siehe Datei IMAGE-CREDITS.md im Projekt]</p>
+</Legal>

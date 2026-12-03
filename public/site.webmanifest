@@ -1,0 +1,13 @@
+{
+  "name": "ZARAFET",
+  "short_name": "ZARAFET",
+  "description": "The Art of Turkish Weddings",
+  "start_url": "/",
+  "display": "browser",
+  "background_color": "#F2E3D4",
+  "theme_color": "#F2E3D4",
+  "icons": [
+    { "src": "/apple-touch-icon.png", "sizes": "180x180", "type": "image/png" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

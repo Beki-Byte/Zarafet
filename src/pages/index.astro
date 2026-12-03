@@ -1,0 +1,176 @@
+---
+import { Image } from 'astro:assets';
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import SearchForm from '../components/SearchForm.astro';
+import Journey from '../components/Journey.astro';
+import CategoryGrid from '../components/CategoryGrid.astro';
+import VendorCard from '../components/VendorCard.astro';
+import MagazinCard from '../components/MagazinCard.astro';
+import ZButton from '../components/ui/ZButton.jsx';
+import { alleAnbieter } from '../lib/anbieter';
+import { METROPOLREGIONEN } from '../data/regionen';
+import { SITE } from '../data/site';
+import logo from '../assets/brand/logo.png';
+import saal from '../assets/images/saal.png';
+import kina from '../assets/images/kina-hand.png';
+import kleid from '../assets/images/brautkleid.png';
+
+const anbieter = await alleAnbieter();
+const startseite = anbieter.filter((a) => a.data.paket === 'elite' && a.data.startseite).slice(0, 3);
+const artikel = (await getCollection('magazin')).sort((a, b) => +b.data.datum - +a.data.datum).slice(0, 3);
+const frei = SITE.gruenderPlaetzeFrei;
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Organization',
+  name: 'ZARAFET',
+  slogan: 'The Art of Turkish Weddings',
+  url: SITE.url,
+  logo: new URL('/icon-512.png', SITE.url).href,
+  areaServed: 'DE',
+};
+---
+<Base title="ZARAFET" description="ZARAFET bringt türkische Paare in ganz Deutschland mit den besten Hochzeitsdienstleistern zusammen: Düğün Salonları, Kına Mekanları, Fotografen, Brautmode und mehr." jsonLd={jsonLd}>
+  <section class="hero">
+    <div class="wrap hero-grid">
+      <div class="hero-text">
+        <Image src={logo} alt="ZARAFET, The Art of Turkish Weddings" width={420} densities={[1, 2]} loading="eager" class="hero-logo rise" />
+        <h1 class="rise rise-2">Her şey hayalinizdeki düğün için.</h1>
+        <p class="lead rise rise-3">Für die Hochzeit, von der Sie träumen. Die besten Anbieter für türkische Hochzeiten in ganz Deutschland, von Söz und Nişan über Kına bis zum Düğün.</p>
+      </div>
+      <div class="hero-collage" aria-hidden="true">
+        <div class="frame c1"><Image src={saal} alt="" widths={[480, 720, 952]} sizes="(max-width: 900px) 60vw, 34vw" loading="eager" fetchpriority="high" /></div>
+        <div class="frame c2"><Image src={kina} alt="" widths={[300, 600]} sizes="(max-width: 900px) 38vw, 18vw" loading="eager" /></div>
+        <div class="frame c3"><Image src={kleid} alt="" widths={[300, 600]} sizes="(max-width: 900px) 38vw, 16vw" loading="eager" /></div>
+      </div>
+    </div>
+    <div class="wrap hero-search rise rise-3">
+      <SearchForm />
+    </div>
+  </section>
+
+  <Journey />
+
+  <section class="band" aria-labelledby="kat-h">
+    <div class="wrap">
+      <div class="section-head">
+        <div>
+          <h2 id="kat-h">Beliebte Kategorien</h2>
+          <p>Zehn Welten rund um Ihre Hochzeit, sorgfältig ausgewählt.</p>
+        </div>
+        <a class="more" href="/anbieter/">Alle Anbieter</a>
+      </div>
+      <CategoryGrid />
+    </div>
+  </section>
+
+  {startseite.length > 0 && (
+    <section class="band band--ivory" aria-labelledby="ausw-h">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <h2 id="ausw-h">Ausgewählte Anbieter</h2>
+            <p>Empfohlen von ZARAFET. Solange die ersten Partner noch aufgenommen werden, sehen Sie hier Beispielprofile.</p>
+          </div>
+        </div>
+        <div class="featured">
+          <VendorCard a={startseite[0]} variant="feature" />
+          {startseite.length > 1 && (
+            <div class="featured-rest">
+              {startseite.slice(1).map((a) => <VendorCard a={a} variant="card" />)}
+            </div>
+          )}
+        </div>
+      </div>
+    </section>
+  )}
+
+  <section class="band" aria-labelledby="de-h">
+    <div class="wrap de-grid">
+      <div>
+        <h2 id="de-h">In ganz Deutschland</h2>
+        <p class="lead">Von Berlin bis München, vom Ruhrgebiet bis Hamburg. Finden Sie Anbieter in Ihrer Region.</p>
+      </div>
+      <ul class="regions">
+        {METROPOLREGIONEN.map((r) => <li><a href={`/anbieter/?ort=${encodeURIComponent(r)}`}>{r}</a></li>)}
+      </ul>
+    </div>
+  </section>
+
+  <section class="band band--ivory" aria-labelledby="insp-h">
+    <div class="wrap">
+      <div class="section-head">
+        <div>
+          <h2 id="insp-h">Inspiration</h2>
+          <p>Ideen, Traditionen und Stil für Ihre Feste.</p>
+        </div>
+        <a class="more" href="/inspiration/">Zum Magazin</a>
+      </div>
+      <div class="mag">
+        {artikel[0] && <MagazinCard a={artikel[0]} gross />}
+        <div class="mag-side">{artikel.slice(1).map((a) => <MagazinCard a={a} />)}</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band band--dark dark-surface" aria-labelledby="partner-h">
+    <div class="wrap partner">
+      <div>
+        <p class="tr partner-tr">Kurucu ortaklarımız olun.</p>
+        <h2 id="partner-h">Werden Sie Gründungspartner</h2>
+        <p class="lead">Die ersten {SITE.gruenderPlaetzeGesamt} Anbieter erhalten ZARAFET Premium sechs Monate kostenlos. Ihre Arbeit, präsentiert wie in einem Hochzeitsmagazin.</p>
+      </div>
+      <div class="partner-side">
+        <p class="count"><span>{frei}</span> von {SITE.gruenderPlaetzeGesamt} Plätzen frei</p>
+        <ZButton client:visible href="/fuer-anbieter/#gruendungspartner" variant="special" onDark>Jetzt Gründungspartner werden</ZButton>
+        <a class="partner-more" href="/fuer-anbieter/">Pakete und Preise ansehen</a>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .hero { padding: calc(env(safe-area-inset-top, 0px) + 128px) 0 0; background: linear-gradient(180deg, var(--bg) 0%, var(--bg) 70%, var(--ivory) 70%); }
+  .hero-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: clamp(32px, 5vw, 80px); align-items: center; }
+  .hero-text :global(.hero-logo) { width: min(420px, 78vw); height: auto; margin: 0 0 clamp(28px, 4vw, 48px); }
+  .hero h1 { font-size: clamp(46px, 6vw, 84px); max-width: 12ch; }
+  .hero .lead { margin-top: 24px; }
+  .hero-collage { display: grid; grid-template-columns: 1.15fr 1fr; grid-template-rows: auto auto; gap: 14px; }
+  .c1 { grid-column: 1 / -1; aspect-ratio: 476 / 360; }
+  .c2 { aspect-ratio: 1; }
+  .c3 { aspect-ratio: 314 / 340; margin-top: -48px; margin-right: 10%; box-shadow: 0 0 0 10px var(--bg); }
+  .hero-search { margin-top: clamp(32px, 4vw, 56px); }
+
+  .featured { display: grid; gap: clamp(24px, 3vw, 40px); }
+  .featured-rest { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(20px, 2.4vw, 32px); }
+
+  .de-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); gap: clamp(32px, 5vw, 80px); align-items: start; }
+  .de-grid h2 { margin-bottom: 18px; }
+  .regions { list-style: none; margin: 0; padding: 0; columns: 2; column-gap: 40px; }
+  .regions li { break-inside: avoid; border-top: 1px solid var(--champagner); }
+  .regions a { display: flex; justify-content: space-between; padding: 14px 0; text-decoration: none; font: 500 clamp(20px, 1.8vw, 24px)/1.2 var(--serif); }
+  .regions a::after { content: '→'; font-family: var(--sans); font-size: 16px; color: var(--gold); transition: transform .3s var(--ease); }
+  .regions a:hover::after { transform: translateX(4px); }
+
+  .mag { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: clamp(24px, 3vw, 48px); }
+  .mag-side { display: grid; gap: clamp(24px, 3vw, 40px); align-content: start; }
+
+  .partner { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 48px; align-items: end; }
+  .partner-tr { color: var(--champagner); font-size: clamp(20px, 2vw, 26px); margin-bottom: 8px; }
+  .partner .lead { margin-top: 20px; }
+  .partner-side { display: grid; gap: 18px; justify-items: start; }
+  .count { margin: 0; font-size: 15px; color: var(--champagner); }
+  .count span { font: 500 56px/1 var(--serif); color: var(--bg); margin-right: 8px; }
+  .partner-more { font-size: 15px; color: var(--bg); }
+
+  @media (max-width: 900px) {
+    .hero-grid, .de-grid, .mag, .partner { grid-template-columns: minmax(0, 1fr); }
+    .hero { padding-top: calc(env(safe-area-inset-top, 0px) + 100px); }
+  }
+  @media (max-width: 640px) {
+    .featured-rest { grid-template-columns: minmax(0, 1fr); }
+    .regions { columns: 1; }
+    .c3 { margin-top: -28px; }
+  }
+</style>

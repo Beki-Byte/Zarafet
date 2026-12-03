@@ -1,0 +1,25 @@
+---
+import { Image } from 'astro:assets';
+import type { CollectionEntry } from 'astro:content';
+interface Props { a: CollectionEntry<'magazin'>; gross?: boolean }
+const { a, gross = false } = Astro.props;
+const d = a.data;
+---
+<article class:list={['mc', { 'mc--gross': gross }]}>
+  <a href={`/inspiration/${a.id}/`}>
+    <span class="frame"><Image src={d.titelbild} alt={d.bildAlt} widths={[400, 700, 1000]} sizes={gross ? '(max-width: 760px) 100vw, 60vw' : '(max-width: 760px) 100vw, 30vw'} loading="lazy" /></span>
+    <span class="mc-meta">{d.thema} · {d.lesezeit} Min. Lesezeit</span>
+    <span class="mc-title">{d.titel}</span>
+    {gross && <span class="mc-teaser">{d.teaser}</span>}
+  </a>
+</article>
+
+<style>
+  .mc a { display: block; text-decoration: none; }
+  .mc .frame { display: block; aspect-ratio: 3 / 2; margin-bottom: 16px; }
+  .mc--gross .frame { aspect-ratio: 16 / 10; }
+  .mc-meta { display: block; font-size: 13px; font-weight: 500; letter-spacing: .08em; color: var(--bronze); }
+  .mc-title { display: block; font: 500 clamp(24px, 2.2vw, 30px)/1.12 var(--serif); margin-top: 8px; }
+  .mc--gross .mc-title { font-size: clamp(32px, 3.4vw, 46px); }
+  .mc-teaser { display: block; margin-top: 12px; max-width: 52ch; }
+</style>

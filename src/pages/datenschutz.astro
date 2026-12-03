@@ -1,0 +1,34 @@
+---
+import Legal from '../layouts/Legal.astro';
+import { SITE } from '../data/site';
+---
+<Legal title="Datenschutzerklärung" description="Datenschutzerklärung von ZARAFET: keine Cookies, kein Tracking, Hosting in der EU.">
+  <h2>1. Auf einen Blick</h2>
+  <p>ZARAFET verwendet keine Cookies, kein Tracking und keine Analyse-Werkzeuge. Schriften und alle Dateien werden von unserem eigenen Server geladen. Personenbezogene Daten verarbeiten wir nur, wenn Sie uns über ein Formular oder per E-Mail schreiben.</p>
+
+  <h2>2. Verantwortlicher</h2>
+  <p>{SITE.inhaber}<br />{SITE.adresse}<br />E-Mail: <a href={`mailto:${SITE.email}`}>{SITE.email}</a><br />Telefon: {SITE.telefon}</p>
+
+  <h2>3. Hosting</h2>
+  <p>Diese Website wird gehostet bei: {SITE.hoster}. Der Server steht in der Europäischen Union. Beim Aufruf der Website speichert der Server automatisch technische Daten in Protokolldateien: IP-Adresse, Datum und Uhrzeit, aufgerufene Seite, übertragene Datenmenge, Browser und Betriebssystem. Diese Daten sind für den sicheren Betrieb nötig. Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO. Die Protokolle werden nach [ANZAHL] Tagen gelöscht. Mit dem Hoster besteht ein Vertrag zur Auftragsverarbeitung nach Art. 28 DSGVO.</p>
+
+  <h2>4. Kontakt- und Anfrageformulare</h2>
+  <p>Wenn Sie ein Formular nutzen (Anfrage an einen Anbieter, Gründungspartner-Liste, Eintrag melden), verarbeiten wir die von Ihnen eingegebenen Daten, um Ihr Anliegen zu bearbeiten. Formulare werden technisch über {SITE.formulardienst} mit Sitz in der EU übermittelt, mit dem ein Vertrag zur Auftragsverarbeitung besteht.</p>
+  <p><strong>Anfragen an Anbieter:</strong> Ihre Anfrage geht zunächst an uns. Mit Ihrer Einwilligung leiten wir sie an den gewählten Anbieter weiter, damit er Ihnen antworten kann. Ab dann ist der Anbieter für seine Verarbeitung selbst verantwortlich.</p>
+  <p>Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO (Anfrage, Vertragsanbahnung) und Art. 6 Abs. 1 lit. a DSGVO (Einwilligung zur Weiterleitung). Ihre Einwilligung können Sie jederzeit per E-Mail widerrufen. Wir löschen die Daten, sobald sie nicht mehr erforderlich sind, spätestens nach [ANZAHL] Monaten, sofern keine gesetzlichen Aufbewahrungspflichten bestehen.</p>
+
+  <h2>5. E-Mail-Kontakt</h2>
+  <p>Wenn Sie uns per E-Mail schreiben, verarbeiten wir Ihre Angaben zur Beantwortung. Rechtsgrundlage ist Art. 6 Abs. 1 lit. b oder f DSGVO. E-Mail-Anbieter: [E-MAIL-ANBIETER].</p>
+
+  <h2>6. Anbieterprofile</h2>
+  <p>Für Anbieter, die sich eintragen, verarbeiten wir die Angaben aus dem Profil sowie Vertrags- und Abrechnungsdaten. Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO. Die Profilangaben sind öffentlich sichtbar, solange der Eintrag besteht.</p>
+
+  <h2>7. Externe Links</h2>
+  <p>Profile können auf Websites und Instagram-Seiten der Anbieter verlinken. Erst wenn Sie einen solchen Link anklicken, verlassen Sie ZARAFET und es gelten die Datenschutzbestimmungen der jeweiligen Seite.</p>
+
+  <h2>8. Ihre Rechte</h2>
+  <p>Sie haben das Recht auf Auskunft (Art. 15 DSGVO), Berichtigung (Art. 16), Löschung (Art. 17), Einschränkung der Verarbeitung (Art. 18), Datenübertragbarkeit (Art. 20) und Widerspruch (Art. 21). Eine erteilte Einwilligung können Sie jederzeit für die Zukunft widerrufen. Sie haben außerdem das Recht, sich bei einer Datenschutz-Aufsichtsbehörde zu beschweren, zum Beispiel bei der Behörde Ihres Bundeslandes.</p>
+
+  <h2>9. Keine Cookies, kein Tracking</h2>
+  <p>Wir setzen keine Cookies und verwenden keine Analyse- oder Werbedienste. Deshalb gibt es auf dieser Website auch kein Cookie-Banner.</p>
+</Legal>

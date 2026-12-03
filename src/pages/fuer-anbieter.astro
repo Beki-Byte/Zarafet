@@ -1,0 +1,238 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import ZButton from '../components/ui/ZButton.jsx';
+import { KATEGORIEN } from '../data/kategorien';
+import { SITE, formReady } from '../data/site';
+import saal from '../assets/images/saal.png';
+import blumen from '../assets/images/blumen.png';
+
+const pakete = [
+  { id: 'basic', name: 'Basic', monat: 0, jahr: 0, text: 'Sichtbar werden, ohne Kosten.', punkte: ['Name, Ort, Kategorie, Telefon', '3 Fotos', 'Erscheint unter den bezahlten Einträgen'] },
+  { id: 'premium', name: 'Premium', monat: 19, jahr: 190, text: 'Ihr Auftritt im Magazin-Stil.', punkte: ['Alles aus Basic', 'Bis zu 20 Fotos und 1 Video', 'Preise und ausführliche Beschreibung auf Deutsch und Türkisch', 'Link zu Website und Instagram', 'Hervorgehoben in Ihrer Region', 'Anfrageformular für Paare'] },
+  { id: 'elite', name: 'Elite', monat: 39, jahr: 390, text: 'Die erste Adresse in Ihrer Region.', punkte: ['Alles aus Premium', 'Platz 1 in Kategorie und Region', 'Badge „Empfohlen“', 'Redaktionelle Vorstellung im Magazin', 'Platzierung auf der Startseite', 'Profilaufruf-Statistik (folgt)'] },
+];
+const vergleich: [string, boolean | string, boolean | string, boolean | string][] = [
+  ['Name, Ort, Kategorie, Telefon', true, true, true],
+  ['Fotos', '3', 'bis 20', 'bis 20'],
+  ['Video', false, true, true],
+  ['Beschreibung Deutsch und Türkisch', false, true, true],
+  ['Preise', false, true, true],
+  ['Website und Instagram', false, true, true],
+  ['Anfrageformular', false, true, true],
+  ['Hervorgehoben in der Region', false, true, true],
+  ['Platz 1 in Kategorie und Region', false, false, true],
+  ['Badge „Empfohlen“', false, false, true],
+  ['Vorstellung im Magazin', false, false, true],
+  ['Startseite', false, false, true],
+  ['Profilaufruf-Statistik', false, false, 'folgt'],
+];
+const faq = [
+  ['Was kostet der Einstieg?', 'Basic ist dauerhaft kostenlos. Gründungspartner erhalten Premium sechs Monate kostenlos. Danach entscheiden Sie selbst, ob Sie weitermachen.'],
+  ['Wie lange läuft ein Paket?', 'Monatlich oder jährlich. Die genauen Laufzeiten und Kündigungsfristen stehen in den Nutzungsbedingungen. [LAUFZEIT UND KÜNDIGUNG FESTLEGEN]'],
+  ['Wer prüft die Einträge?', 'Jeder Eintrag wird von uns persönlich angesehen, bevor er online geht. So bleibt ZARAFET hochwertig.'],
+  ['Welche Fotos brauche ich?', 'Eigene Fotos, an denen Sie die Rechte haben, möglichst hell und mindestens 2000 Pixel breit. Ein starkes Titelbild ist das Wichtigste.'],
+  ['Wie kommen Anfragen bei mir an?', 'Paare senden ihre Anfrage über Ihr Profil. Wir leiten sie Ihnen persönlich per E-Mail weiter.'],
+];
+const eur = (n: number) => (n === 0 ? '0 €' : `${n} €`);
+---
+<Base title="Für Anbieter" description="Präsentieren Sie Ihr Angebot für türkische Hochzeiten auf ZARAFET. Basic kostenlos, Premium 19 € und Elite 39 € im Monat. Die ersten 30 Anbieter erhalten Premium sechs Monate kostenlos.">
+  <section class="fa-hero">
+    <div class="wrap fa-grid">
+      <div>
+        <p class="tr muted rise">Sanatınız doğru sahneyi hak ediyor.</p>
+        <h1 class="rise rise-2">Ihre Kunst verdient die richtige Bühne.</h1>
+        <p class="lead rise rise-3">ZARAFET präsentiert die besten Anbieter für türkische Hochzeiten in ganz Deutschland, nicht als Verzeichnis, sondern wie ein Hochzeitsmagazin.</p>
+        <div class="fa-cta rise rise-3">
+          <ZButton client:visible href="#gruendungspartner" variant="special">Gründungspartner werden</ZButton>
+          <a href="#pakete">Pakete ansehen</a>
+        </div>
+      </div>
+      <div class="fa-img frame"><Image src={saal} alt="" widths={[480, 952]} sizes="(max-width: 900px) 100vw, 45vw" loading="eager" /></div>
+    </div>
+  </section>
+
+  <section class="band band--ivory" aria-labelledby="vorteile-h">
+    <div class="wrap">
+      <h2 id="vorteile-h" class="sr-only">Vorteile</h2>
+      <ul class="vorteile">
+        <li><h3>Ihre Zielgruppe</h3><p>Türkische Paare in Deutschland, die genau Ihre Leistung suchen. Ohne Streuverlust.</p></li>
+        <li><h3>Eine Bühne, die Sie aufwertet</h3><p>Große Bilder, ruhige Gestaltung, kein Werbelärm. Ihre Arbeit wirkt so hochwertig, wie sie ist.</p></li>
+        <li><h3>Ganz Deutschland</h3><p>Eigene Seiten für jede Kategorie und Stadt. Paare finden Sie auch über Google.</p></li>
+        <li><h3>Ein fairer Preis</h3><p>Ab 0 €. Premium kostet weniger als ein einziges Abendessen für zwei.</p></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="band" id="pakete" aria-labelledby="pakete-h">
+    <div class="wrap">
+      <div class="section-head">
+        <div><h2 id="pakete-h">Pakete</h2><p>Wählen Sie monatlich oder jährlich. Jährlich sparen Sie zwei Monatsbeiträge.</p></div>
+        <div class="toggle" role="radiogroup" aria-label="Abrechnung">
+          <button type="button" role="radio" aria-checked="true" data-abo="monat">Monatlich</button>
+          <button type="button" role="radio" aria-checked="false" data-abo="jahr">Jährlich</button>
+        </div>
+      </div>
+      <div class="pakete">
+        {pakete.map((p) => (
+          <article class:list={['paket', `paket--${p.id}`]}>
+            {p.id === 'elite' && <span class="badge badge--elite paket-badge">Empfohlen</span>}
+            <h3>{p.name}</h3>
+            <p class="paket-text">{p.text}</p>
+            <p class="preis">
+              <span data-preis="monat">{eur(p.monat)}<small>{p.monat ? ' / Monat' : ' für immer'}</small></span>
+              <span data-preis="jahr" hidden>{eur(p.jahr)}<small>{p.jahr ? ' / Jahr' : ' für immer'}</small></span>
+            </p>
+            <ul>{p.punkte.map((x) => <li>{x}</li>)}</ul>
+            <ZButton client:visible href={`#gruendungspartner`} variant={p.id === 'basic' ? 'secondary' : 'primary'} full>{p.id === 'basic' ? 'Kostenlos eintragen' : `${p.name} anfragen`}</ZButton>
+          </article>
+        ))}
+      </div>
+      <p class="small muted" style="margin-top:20px">Alle Preise zzgl. gesetzlicher Umsatzsteuer, sofern anfallend. [STEUERHINWEIS PRÜFEN]</p>
+
+      <details class="vergleich">
+        <summary>Alle Leistungen im Vergleich</summary>
+        <div class="scroll">
+          <table>
+            <thead><tr><th scope="col">Leistung</th><th scope="col">Basic</th><th scope="col">Premium</th><th scope="col">Elite</th></tr></thead>
+            <tbody>
+              {vergleich.map(([l, ...w]) => (
+                <tr><th scope="row">{l}</th>{w.map((v) => <td>{v === true ? <span aria-label="enthalten">●</span> : v === false ? <span aria-label="nicht enthalten" class="no">–</span> : v}</td>)}</tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </details>
+    </div>
+  </section>
+
+  <section class="band band--dark dark-surface" id="gruendungspartner" aria-labelledby="gp-h">
+    <div class="wrap gp">
+      <div>
+        <p class="tr" style="color:var(--champagner)">Kurucu ortak</p>
+        <h2 id="gp-h">Gründungspartner</h2>
+        <p class="lead">Die ersten {SITE.gruenderPlaetzeGesamt} Anbieter erhalten Premium sechs Monate kostenlos und tragen dauerhaft das Zeichen „Gründungspartner“. Noch <strong>{SITE.gruenderPlaetzeFrei} von {SITE.gruenderPlaetzeGesamt}</strong> Plätzen frei.</p>
+        <div class="frame gp-img"><Image src={blumen} alt="" widths={[400, 654]} sizes="(max-width: 900px) 100vw, 36vw" /></div>
+      </div>
+      <div class="gp-form">
+        <h3>Jetzt auf die Liste</h3>
+        <p class="small" style="color:var(--champagner)">Wir melden uns persönlich bei Ihnen. Unverbindlich.</p>
+        <form class="form" data-zform data-ready={String(formReady())} action={SITE.formEndpoint} method="POST" data-ok="Vielen Dank. Sie stehen auf der Liste der Gründungspartner. Wir melden uns in Kürze persönlich.">
+          <input type="hidden" name="_subject" value="ZARAFET Gründungspartner: neue Anmeldung" />
+          <input type="text" name="_gotcha" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true" />
+          <div class="row2">
+            <div class="field"><label for="g-name">Ihr Name *</label><input id="g-name" name="name" required autocomplete="name" /></div>
+            <div class="field"><label for="g-firma">Unternehmen *</label><input id="g-firma" name="firma" required autocomplete="organization" /></div>
+          </div>
+          <div class="row2">
+            <div class="field"><label for="g-kat">Kategorie *</label>
+              <select id="g-kat" name="kategorie" required><option value="">Bitte wählen</option>{KATEGORIEN.map((k) => <option>{k.tr} · {k.de}</option>)}</select>
+            </div>
+            <div class="field"><label for="g-stadt">Stadt *</label><input id="g-stadt" name="stadt" required autocomplete="address-level2" /></div>
+          </div>
+          <div class="row2">
+            <div class="field"><label for="g-email">E-Mail *</label><input id="g-email" name="email" type="email" required autocomplete="email" /></div>
+            <div class="field"><label for="g-tel">Telefon</label><input id="g-tel" name="telefon" type="tel" autocomplete="tel" /></div>
+          </div>
+          <div class="field"><label for="g-link">Website oder Instagram</label><input id="g-link" name="link" type="text" /></div>
+          <div class="field"><label for="g-paket">Interesse an</label>
+            <select id="g-paket" name="paket"><option>Premium (6 Monate kostenlos)</option><option>Elite</option><option>Basic</option><option>Noch unsicher</option></select>
+          </div>
+          <label class="check"><input type="checkbox" name="datenschutz" required /> <span>Ich bin einverstanden, dass ZARAFET meine Angaben zur Kontaktaufnahme speichert. Mehr in der <a href="/datenschutz/">Datenschutzerklärung</a>. *</span></label>
+          <p class="form-status" hidden tabindex="-1" role="status"></p>
+          <div><ZButton client:visible type="submit" variant="secondary">Gründungspartner werden</ZButton></div>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <section class="band" aria-labelledby="faq-h">
+    <div class="wrap faq-grid">
+      <h2 id="faq-h">Häufige Fragen</h2>
+      <div>
+        {faq.map(([q, a]) => <details class="faq"><summary>{q}</summary><p>{a}</p></details>)}
+        <p style="margin-top:28px">Noch Fragen? Schreiben Sie uns: <a href={`mailto:${SITE.emailPartner}`}>{SITE.emailPartner}</a></p>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<script>
+  import { initForms } from '../scripts/forms';
+  initForms();
+  const btns = document.querySelectorAll<HTMLButtonElement>('[data-abo]');
+  btns.forEach((b) => b.addEventListener('click', () => {
+    btns.forEach((x) => x.setAttribute('aria-checked', String(x === b)));
+    document.querySelectorAll<HTMLElement>('[data-preis]').forEach((p) => { p.hidden = p.dataset.preis !== b.dataset.abo; });
+  }));
+</script>
+
+<style>
+  .fa-hero { padding: calc(env(safe-area-inset-top, 0px) + 140px) 0 clamp(56px, 7vw, 96px); }
+  .fa-grid { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: clamp(32px, 5vw, 80px); align-items: center; }
+  .fa-hero h1 { max-width: 14ch; margin-top: 8px; }
+  .fa-hero .lead { margin-top: 22px; }
+  .fa-cta { display: flex; flex-wrap: wrap; gap: 24px; align-items: center; margin-top: 32px; }
+  .fa-cta a:not(.zbtn):not(.star-border) { font-weight: 500; }
+  .fa-img { aspect-ratio: 4 / 3.4; }
+
+  .vorteile { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 32px; }
+  .vorteile li { border-top: 1px solid var(--karamell); padding-top: 20px; }
+  .vorteile h3 { margin-bottom: 10px; }
+  .vorteile p { margin: 0; font-size: 16px; }
+
+  .toggle { display: inline-flex; box-shadow: inset 0 0 0 1px var(--espresso); }
+  .toggle button { background: none; border: 0; padding: 0 18px; min-height: 44px; font: 500 14px var(--sans); color: var(--espresso); cursor: pointer; }
+  .toggle [aria-checked='true'] { background: var(--espresso); color: var(--bg); }
+
+  .pakete { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(16px, 2vw, 24px); align-items: stretch; }
+  .paket { position: relative; display: flex; flex-direction: column; gap: 14px; padding: clamp(24px, 2.6vw, 36px); background: var(--white-soft); box-shadow: inset 0 0 0 1px var(--champagner); }
+  .paket--elite { box-shadow: inset 0 0 0 1px var(--gold); }
+  .paket-badge { position: absolute; top: -12px; left: clamp(24px, 2.6vw, 36px); }
+  .paket h3 { font-size: clamp(32px, 3vw, 40px); }
+  .paket-text { margin: 0; color: var(--bronze); }
+  .preis { margin: 6px 0; font: 500 clamp(44px, 4.4vw, 58px)/1 var(--serif); }
+  .preis small { font: 400 15px var(--sans); margin-left: 6px; }
+  .paket ul { list-style: none; margin: 0 0 18px; padding: 0; flex: 1; font-size: 15.5px; }
+  .paket li { padding: 9px 0; border-top: 1px solid var(--champagner); }
+
+  .vergleich { margin-top: 48px; }
+  .vergleich summary { cursor: pointer; font-weight: 500; letter-spacing: .04em; padding: 12px 0; border-bottom: 1px solid var(--espresso); display: inline-block; }
+  .scroll { overflow-x: auto; margin-top: 20px; }
+  table { border-collapse: collapse; width: 100%; min-width: 520px; font-size: 15px; }
+  th, td { padding: 12px 10px; border-bottom: 1px solid var(--champagner); text-align: center; }
+  th[scope='row'], thead th:first-child { text-align: left; font-weight: 400; }
+  thead th { font: 500 22px var(--serif); }
+  td .no { color: var(--karamell); }
+
+  .gp { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: clamp(32px, 6vw, 96px); align-items: start; }
+  .gp .lead { margin-top: 18px; }
+  .gp-img { aspect-ratio: 4 / 3; margin-top: 32px; }
+  .gp-form { padding: clamp(24px, 3vw, 40px); box-shadow: inset 0 0 0 1px rgba(242, 227, 212, .3); }
+  .gp-form h3 { margin-bottom: 6px; color: var(--bg); }
+  .gp-form .form { margin-top: 24px; }
+  .gp-form .field input, .gp-form .field select { color: var(--bg); border-color: rgba(242, 227, 212, .6); }
+  .gp-form .field select { background-image: linear-gradient(45deg, transparent 50%, var(--bg) 50%), linear-gradient(135deg, var(--bg) 50%, transparent 50%); }
+  .gp-form .field select option { color: var(--espresso); }
+  .gp-form .check input { accent-color: var(--gold); }
+  .gp-form a { color: var(--bg); }
+  .gp-form .form-status { background: rgba(242, 227, 212, .12); color: var(--bg); }
+
+  .faq-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr); gap: clamp(32px, 6vw, 96px); }
+  .faq { border-top: 1px solid var(--champagner); }
+  .faq:last-of-type { border-bottom: 1px solid var(--champagner); }
+  .faq summary { cursor: pointer; list-style: none; padding: 20px 32px 20px 0; position: relative; font: 500 clamp(21px, 2vw, 25px)/1.25 var(--serif); }
+  .faq summary::-webkit-details-marker { display: none; }
+  .faq summary::after { content: '+'; position: absolute; right: 4px; top: 18px; font: 400 24px var(--sans); color: var(--gold); }
+  .faq[open] summary::after { content: '–'; }
+  .faq p { margin: 0 0 22px; max-width: 60ch; }
+
+  @media (max-width: 1000px) { .vorteile { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 900px) {
+    .fa-grid, .gp, .faq-grid { grid-template-columns: minmax(0, 1fr); }
+    .pakete { grid-template-columns: minmax(0, 1fr); }
+    .paket--elite { order: -1; }
+    .fa-hero { padding-top: calc(env(safe-area-inset-top, 0px) + 110px); }
+  }
+  @media (max-width: 560px) { .vorteile { grid-template-columns: minmax(0, 1fr); } }
+</style>

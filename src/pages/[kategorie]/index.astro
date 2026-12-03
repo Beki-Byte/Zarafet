@@ -1,0 +1,32 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageIntro from '../../components/PageIntro.astro';
+import ResultList from '../../components/ResultList.astro';
+import { alleAnbieter, type Anbieter } from '../../lib/anbieter';
+import { KATEGORIEN, type Kategorie } from '../../data/kategorien';
+
+export async function getStaticPaths() {
+  const list = await alleAnbieter();
+  return KATEGORIEN.map((k) => ({ params: { kategorie: k.slug }, props: { k, list: list.filter((a) => a.data.kategorie === k.slug) } }));
+}
+interface Props { k: Kategorie; list: Anbieter[] }
+const { k, list } = Astro.props;
+const staedte = [...new Map(list.map((a) => [a.stadtSlug, a.data.stadt])).entries()].sort((a, b) => a[1].localeCompare(b[1], 'de'));
+---
+<Base title={`${k.tr} · ${k.de}`} description={`${k.tr} (${k.de}) für türkische Hochzeiten in ganz Deutschland. ${k.text}`} noindex={list.length === 0}>
+  <PageIntro tr={k.tr} titel={k.de} text={k.text}>
+    {staedte.length > 0 && (
+      <nav class="cities" aria-label="Nach Stadt">
+        {staedte.map(([slug, name]) => <a href={`/${k.slug}/${slug}/`}>{name}</a>)}
+      </nav>
+    )}
+  </PageIntro>
+  <section class="band--tight" style="padding-top:0">
+    <div class="wrap"><ResultList list={list} /></div>
+  </section>
+</Base>
+<style>
+  .cities { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 28px; }
+  .cities a { padding: 9px 16px; box-shadow: inset 0 0 0 1px var(--champagner); text-decoration: none; font-size: 15px; }
+  .cities a:hover { box-shadow: inset 0 0 0 1px var(--espresso); }
+</style>

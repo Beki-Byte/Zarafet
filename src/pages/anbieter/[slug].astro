@@ -1,0 +1,239 @@
+---
+import { Image, getImage } from 'astro:assets';
+import { render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import Badges from '../../components/Badges.astro';
+import VendorCard from '../../components/VendorCard.astro';
+import InquiryForm from '../../components/InquiryForm.astro';
+import ZButton from '../../components/ui/ZButton.jsx';
+import { alleAnbieter, preisLabel, telHref, type Anbieter } from '../../lib/anbieter';
+import { kategorie } from '../../data/kategorien';
+
+export async function getStaticPaths() {
+  const list = await alleAnbieter();
+  return list.map((a) => ({ params: { slug: a.slug }, props: { a, alle: list } }));
+}
+
+interface Props { a: Anbieter; alle: Anbieter[] }
+const { a, alle } = Astro.props;
+const d = a.data;
+const L = a.limits;
+const kat = kategorie(d.kategorie)!;
+const { Content } = await render(a.entry);
+const aehnlich = alle.filter((x) => x.slug !== a.slug && (x.data.kategorie === d.kategorie || x.region === a.region)).slice(0, 3);
+const og = await getImage({ src: d.titelbild, width: 1200, format: 'jpg' });
+
+const jsonLd = d.beispielprofil ? undefined : {
+  '@context': 'https://schema.org',
+  '@type': 'LocalBusiness',
+  name: d.name,
+  telephone: d.telefon,
+  address: { '@type': 'PostalAddress', addressLocality: d.stadt, addressRegion: a.bundesland, addressCountry: 'DE' },
+  ...(L.links && d.website ? { url: d.website } : {}),
+  ...(L.preise && d.preisniveau ? { priceRange: preisLabel(d.preisniveau) } : {}),
+};
+---
+<Base
+  title={`${d.name}, ${kat.tr} in ${d.stadt}`}
+  description={d.kurz ?? `${d.name}: ${kat.de} in ${d.stadt}. Auf ZARAFET, der Plattform für türkische Hochzeiten in Deutschland.`}
+  noindex={d.beispielprofil}
+  ogImage={og.src}
+  jsonLd={jsonLd}
+>
+  <article class="profil">
+    <header class="p-head">
+      <div class="p-cover frame">
+        <Image src={d.titelbild} alt={`${d.name}, Titelbild`} widths={[640, 960, 1400]} sizes="100vw" loading="eager" fetchpriority="high" />
+      </div>
+      <div class="wrap p-title">
+        <Badges a={a} />
+        <p class="p-kat"><a href={`/${kat.slug}/`}>{kat.tr}</a> · {kat.de}</p>
+        <h1>{d.name}</h1>
+        <p class="p-ort">{d.stadt}{a.region && a.region !== d.stadt ? `, Region ${a.region}` : ''} · {a.bundesland}</p>
+      </div>
+    </header>
+
+    <div class="wrap p-grid">
+      <div class="p-main">
+        {d.beispielprofil && <p class="placeholder-note">Beispielprofil: Dieser Anbieter ist erfunden und zeigt nur, wie ein Eintrag auf ZARAFET aussieht.</p>}
+
+        {L.beschreibung && (
+          <section aria-labelledby="ueber-h">
+            <h2 id="ueber-h" class="p-h2">Über uns</h2>
+            {d.beschreibung_tr ? (
+              <div class="lang-tabs" data-tabs>
+                <div class="lt-btns" role="tablist">
+                  <button role="tab" aria-selected="true" aria-controls="lt-de" id="t-de" type="button">Deutsch</button>
+                  <button role="tab" aria-selected="false" aria-controls="lt-tr" id="t-tr" type="button" tabindex="-1">Türkçe</button>
+                </div>
+                <div id="lt-de" role="tabpanel" aria-labelledby="t-de" class="prose"><Content /></div>
+                <div id="lt-tr" role="tabpanel" aria-labelledby="t-tr" class="prose" lang="tr" hidden><p>{d.beschreibung_tr}</p></div>
+              </div>
+            ) : (
+              <div class="prose"><Content /></div>
+            )}
+          </section>
+        )}
+
+        {L.beschreibung && d.leistungen.length > 0 && (
+          <section aria-labelledby="leist-h">
+            <h2 id="leist-h" class="p-h2">Leistungen</h2>
+            <ul class="leist">{d.leistungen.map((l) => <li>{l}</li>)}</ul>
+          </section>
+        )}
+
+        {a.bilder.length > 0 && (
+          <section aria-labelledby="gal-h">
+            <h2 id="gal-h" class="p-h2">Galerie</h2>
+            <ul class="gal" data-gallery>
+              {a.bilder.map((b, i) => (
+                <li>
+                  <button type="button" class="frame" data-full={b.src} aria-label={`Bild ${i + 1} von ${a.bilder.length} vergrößern`}>
+                    <Image src={b} alt="" widths={[320, 520]} sizes="(max-width: 640px) 50vw, 22vw" loading="lazy" />
+                  </button>
+                </li>
+              ))}
+            </ul>
+            {L.video && d.video && <p class="p-video"><a href={d.video} rel="noopener">Video ansehen</a></p>}
+            <dialog class="lb" data-lightbox aria-label="Bildansicht">
+              <img alt="" />
+              <button type="button" class="lb-close" data-close>Schließen</button>
+              <button type="button" class="lb-prev" data-prev aria-label="Vorheriges Bild">←</button>
+              <button type="button" class="lb-next" data-next aria-label="Nächstes Bild">→</button>
+            </dialog>
+          </section>
+        )}
+
+        {L.anfrage && (
+          <section id="anfrage" aria-labelledby="anf-h" class="p-anfrage">
+            <h2 id="anf-h" class="p-h2">Anfrage an {d.name}</h2>
+            <p>Ihre Anfrage geht an ZARAFET und wird von uns persönlich an den Anbieter weitergeleitet.</p>
+            <InquiryForm anbieter={d.name} />
+          </section>
+        )}
+      </div>
+
+      <aside class="p-side" aria-label="Kontakt">
+        <div class="p-card">
+          {L.preise && d.preisniveau && <p class="p-preis"><span>{preisLabel(d.preisniveau)}</span> Preisniveau</p>}
+          {L.preise && d.preise && <p class="small">{d.preise}</p>}
+          <dl>
+            <dt>Telefon</dt><dd><a href={telHref(d.telefon)}>{d.telefon}</a></dd>
+            <dt>Ort</dt><dd>{d.stadt}</dd>
+            {L.links && d.website && <><dt>Website</dt><dd><a href={d.website} rel="noopener">{d.website.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '')}</a></dd></>}
+            {L.links && d.instagram && <><dt>Instagram</dt><dd><a href={d.instagram} rel="noopener">Profil öffnen</a></dd></>}
+          </dl>
+          {L.anfrage
+            ? <ZButton client:visible href="#anfrage" variant="primary" full>Anfrage senden</ZButton>
+            : <ZButton client:visible href={telHref(d.telefon)} variant="primary" full>Anrufen</ZButton>}
+        </div>
+        <a class="p-report" href={`/eintrag-melden/?anbieter=${encodeURIComponent(d.name)}`}>Eintrag melden</a>
+      </aside>
+    </div>
+
+    {aehnlich.length > 0 && (
+      <section class="band band--ivory" aria-labelledby="aeh-h">
+        <div class="wrap">
+          <h2 id="aeh-h" style="margin-bottom:32px">Das könnte Ihnen auch gefallen</h2>
+          <div class="aeh">{aehnlich.map((x) => <VendorCard a={x} variant="card" />)}</div>
+        </div>
+      </section>
+    )}
+  </article>
+
+  <div class="p-bar">
+    <a href={telHref(d.telefon)}>Anrufen</a>
+    {L.anfrage && <a href="#anfrage" class="p-bar-main">Anfrage</a>}
+  </div>
+</Base>
+
+<script>
+  // Sprach-Tabs
+  document.querySelectorAll<HTMLElement>('[data-tabs]').forEach((box) => {
+    const tabs = [...box.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
+    const select = (t: HTMLButtonElement) => tabs.forEach((x) => {
+      const on = x === t;
+      x.setAttribute('aria-selected', String(on));
+      x.tabIndex = on ? 0 : -1;
+      (document.getElementById(x.getAttribute('aria-controls')!) as HTMLElement).hidden = !on;
+    });
+    tabs.forEach((t, i) => {
+      t.addEventListener('click', () => select(t));
+      t.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { const n = tabs[(i + (e.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length]; select(n); n.focus(); }
+      });
+    });
+  });
+  // Galerie mit Vollbild
+  const lb = document.querySelector<HTMLDialogElement>('[data-lightbox]');
+  const items = [...document.querySelectorAll<HTMLButtonElement>('[data-gallery] [data-full]')];
+  let idx = 0;
+  const show = (i: number) => { idx = (i + items.length) % items.length; lb!.querySelector('img')!.src = items[idx].dataset.full!; };
+  items.forEach((b, i) => b.addEventListener('click', () => { show(i); lb?.showModal(); }));
+  lb?.querySelector('[data-close]')?.addEventListener('click', () => lb.close());
+  lb?.querySelector('[data-prev]')?.addEventListener('click', () => show(idx - 1));
+  lb?.querySelector('[data-next]')?.addEventListener('click', () => show(idx + 1));
+  lb?.addEventListener('click', (e) => { if (e.target === lb) lb.close(); });
+  lb?.addEventListener('keydown', (e) => { if (e.key === 'ArrowRight') show(idx + 1); if (e.key === 'ArrowLeft') show(idx - 1); });
+</script>
+
+<style>
+  .p-head { position: relative; }
+  .p-cover { height: clamp(340px, 62vh, 640px); }
+  .p-title { position: relative; margin-top: -120px; }
+  .p-title > :global(*) { position: relative; }
+  .p-title::before { content: ''; position: absolute; inset: 0 auto 0 0; width: min(760px, 100%); background: var(--bg); }
+  .p-title { padding-top: 28px; padding-bottom: 8px; }
+  .p-title :global(.badges), .p-kat, .p-title h1, .p-ort { max-width: 700px; }
+  .p-kat { margin: 18px 0 8px; font-size: 14px; font-weight: 500; letter-spacing: .08em; color: var(--bronze); }
+  .p-kat a { text-decoration: none; }
+  .p-ort { margin-top: 12px; font-size: 17px; }
+
+  .p-grid { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: clamp(32px, 6vw, 96px); padding-block: clamp(32px, 5vw, 64px) clamp(64px, 8vw, 112px); align-items: start; }
+  .p-main { display: grid; gap: clamp(40px, 5vw, 64px); }
+  .p-h2 { font-size: clamp(30px, 3vw, 40px); margin-bottom: 18px; }
+  .leist { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 32px; }
+  .leist li { padding: 12px 0; border-top: 1px solid var(--champagner); }
+  .gal { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+  .gal li:first-child { grid-column: span 2; grid-row: span 2; }
+  .gal button { display: block; width: 100%; height: 100%; aspect-ratio: 1; padding: 0; border: 0; cursor: zoom-in; }
+  .gal li:first-child button { aspect-ratio: auto; }
+  .p-video { margin-top: 16px; font-weight: 500; }
+
+  .lb { border: 0; padding: 0; background: transparent; max-width: 100vw; max-height: 100vh; width: 100vw; height: 100vh; }
+  .lb::backdrop { background: rgba(58, 36, 18, .9); }
+  .lb img { width: auto; max-width: 92vw; max-height: 84vh; margin: 8vh auto 0; object-fit: contain; }
+  .lb button { position: fixed; background: var(--bg); color: var(--espresso); border: 0; min-width: 48px; min-height: 48px; font: 500 14px var(--sans); letter-spacing: .1em; cursor: pointer; }
+  .lb-close { top: 16px; right: 16px; padding: 0 18px; text-transform: uppercase; }
+  .lb-prev { left: 16px; top: 50%; font-size: 20px !important; }
+  .lb-next { right: 16px; top: 50%; font-size: 20px !important; }
+
+  .p-side { position: sticky; top: 110px; display: grid; gap: 16px; }
+  .p-card { padding: 26px; background: var(--white-soft); box-shadow: inset 0 0 0 1px var(--champagner); display: grid; gap: 18px; }
+  .p-preis { margin: 0; font-size: 14px; }
+  .p-preis span { font: 500 32px/1 var(--serif); margin-right: 8px; }
+  .p-card dl { margin: 0; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 10px 18px; font-size: 15px; }
+  .p-card dt { color: var(--bronze); }
+  .p-card dd { margin: 0; overflow-wrap: anywhere; }
+  .p-report { font-size: 13.5px; justify-self: start; color: var(--bronze); }
+  .aeh { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(20px, 2.4vw, 32px); }
+
+  .p-bar { display: none; }
+  @media (max-width: 900px) {
+    .p-grid { grid-template-columns: minmax(0, 1fr); }
+    .p-side { position: static; }
+    .aeh { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+    .p-bar { display: flex; position: fixed; z-index: 40; left: 0; right: 0; bottom: 0; padding: 10px 12px calc(10px + env(safe-area-inset-bottom, 0px)); gap: 10px; background: rgba(242, 227, 212, .92); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); box-shadow: 0 -1px 0 var(--champagner); }
+    .p-bar a { flex: 1; display: grid; place-items: center; min-height: 50px; font: 500 14px var(--sans); letter-spacing: .12em; text-transform: uppercase; text-decoration: none; box-shadow: inset 0 0 0 1px var(--espresso); }
+    .p-bar .p-bar-main { background: var(--espresso); color: var(--bg); }
+    :global(.site-footer) { padding-bottom: calc(100px + env(safe-area-inset-bottom, 0px)); }
+  }
+  @media (max-width: 600px) {
+    .leist, .aeh { grid-template-columns: minmax(0, 1fr); }
+    .gal { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .p-title { margin-top: -60px; }
+  }
+  .lt-btns { display: flex; gap: 4px; margin-bottom: 18px; }
+  .lt-btns button { background: none; border: 0; border-bottom: 1px solid transparent; padding: 8px 12px 8px 0; margin-right: 12px; font: 500 15px var(--sans); color: var(--espresso); cursor: pointer; }
+  .lt-btns [aria-selected='true'] { border-color: var(--gold); }
+</style>

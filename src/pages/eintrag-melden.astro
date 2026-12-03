@@ -1,0 +1,48 @@
+---
+import Base from '../layouts/Base.astro';
+import PageIntro from '../components/PageIntro.astro';
+import ZButton from '../components/ui/ZButton.jsx';
+import { SITE, formReady } from '../data/site';
+---
+<Base title="Eintrag melden" description="Melden Sie falsche oder rechtswidrige Inhalte auf ZARAFET." noindex>
+  <PageIntro titel="Eintrag melden" text="Sie haben falsche Angaben oder rechtswidrige Inhalte entdeckt? Danke, dass Sie uns helfen. Wir prüfen jede Meldung sorgfältig." />
+  <section class="band--tight" style="padding-top:0">
+    <div class="wrap">
+      <form class="form melden" data-zform data-ready={String(formReady())} action={SITE.formEndpoint} method="POST" data-ok="Vielen Dank. Ihre Meldung ist eingegangen. Wir prüfen sie und melden uns, falls Sie eine E-Mail-Adresse angegeben haben.">
+        <input type="hidden" name="_subject" value="ZARAFET Meldung zu einem Eintrag" />
+        <input type="text" name="_gotcha" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true" />
+        <div class="field"><label for="m-anbieter">Welcher Eintrag? *</label><input id="m-anbieter" name="anbieter" required placeholder="Name des Anbieters oder Link zum Profil" /></div>
+        <div class="field"><label for="m-grund">Grund *</label>
+          <select id="m-grund" name="grund" required>
+            <option value="">Bitte wählen</option>
+            <option>Falsche oder veraltete Angaben</option>
+            <option>Urheberrecht oder Bildrechte verletzt</option>
+            <option>Persönlichkeitsrechte verletzt</option>
+            <option>Rechtswidriger Inhalt</option>
+            <option>Betrug oder Täuschung</option>
+            <option>Sonstiges</option>
+          </select>
+        </div>
+        <div class="field"><label for="m-text">Was genau ist das Problem? *</label><textarea id="m-text" name="beschreibung" required placeholder="Bitte beschreiben Sie möglichst genau, welcher Inhalt betroffen ist und warum."></textarea></div>
+        <div class="row2">
+          <div class="field"><label for="m-name">Ihr Name</label><input id="m-name" name="name" autocomplete="name" /></div>
+          <div class="field"><label for="m-email">Ihre E-Mail (für Rückfragen)</label><input id="m-email" name="email" type="email" autocomplete="email" /></div>
+        </div>
+        <label class="check"><input type="checkbox" name="gutglaeubig" required /> <span>Ich versichere, dass meine Angaben nach bestem Wissen richtig und vollständig sind. *</span></label>
+        <label class="check"><input type="checkbox" name="datenschutz" required /> <span>Ich bin einverstanden, dass ZARAFET meine Angaben zur Bearbeitung der Meldung speichert. Mehr in der <a href="/datenschutz/">Datenschutzerklärung</a>. *</span></label>
+        <p class="form-status" hidden tabindex="-1" role="status"></p>
+        <div><ZButton client:visible type="submit" variant="primary">Meldung senden</ZButton></div>
+      </form>
+    </div>
+  </section>
+</Base>
+<script>
+  import { initForms } from '../scripts/forms';
+  initForms();
+  const a = new URLSearchParams(location.search).get('anbieter');
+  const f = document.getElementById('m-anbieter') as HTMLInputElement | null;
+  if (a && f) f.value = a;
+</script>
+<style>
+  .melden { max-width: 720px; padding-bottom: clamp(56px, 8vw, 104px); }
+</style>

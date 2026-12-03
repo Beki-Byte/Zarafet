@@ -1,0 +1,21 @@
+---
+import Base from './Base.astro';
+interface Props { title: string; description: string; stand?: string }
+const { title, description, stand = '[DATUM]' } = Astro.props;
+---
+<Base title={title} description={description}>
+  <section class="legal">
+    <div class="wrap">
+      <h1>{title}</h1>
+      <p class="muted small" style="margin-top:14px">Stand: {stand}</p>
+      <p class="placeholder-note">Vorlage: Bitte alle Angaben in [eckigen Klammern] ersetzen und den Text vor dem Start rechtlich prüfen lassen.</p>
+      <div class="prose"><slot /></div>
+    </div>
+  </section>
+</Base>
+<style>
+  .legal { padding: calc(env(safe-area-inset-top, 0px) + 140px) 0 clamp(64px, 9vw, 120px); }
+  .legal h1 { font-size: clamp(40px, 5vw, 64px); }
+  .legal .placeholder-note { margin-top: 24px; }
+  @media (max-width: 820px) { .legal { padding-top: calc(env(safe-area-inset-top, 0px) + 110px); } }
+</style>

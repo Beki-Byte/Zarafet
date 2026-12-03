@@ -1,0 +1,56 @@
+---
+import ZButton from './ui/ZButton.jsx';
+import { KATEGORIEN } from '../data/kategorien';
+import { STAEDTE, METROPOLREGIONEN } from '../data/regionen';
+import { alleAnbieter } from '../lib/anbieter';
+import { t } from '../i18n/ui';
+
+interface Props { kompakt?: boolean }
+const { kompakt = false } = Astro.props;
+const anbieter = await alleAnbieter();
+// Seiten, die es wirklich gibt (Kategorie + Stadt mit Anbietern)
+const seiten = [...new Set(anbieter.map((a) => `${a.data.kategorie}/${a.stadtSlug}`))];
+const orte = [...new Set([...Object.keys(STAEDTE), ...METROPOLREGIONEN])].sort((a, b) => a.localeCompare(b, 'de'));
+---
+<form class:list={['search', { 'search--kompakt': kompakt }]} action="/anbieter/" method="get" data-seiten={JSON.stringify(seiten)} role="search">
+  <div class="field">
+    <label for="s-kat">{t('search.kategorie')}</label>
+    <select id="s-kat" name="kategorie">
+      <option value="">{t('search.alle')}</option>
+      {KATEGORIEN.map((k) => <option value={k.slug}>{k.tr} · {k.de}</option>)}
+    </select>
+  </div>
+  <div class="field">
+    <label for="s-ort">{t('search.ort')}</label>
+    <input id="s-ort" name="ort" list="s-orte" autocomplete="off" placeholder={t('search.ortPlaceholder')} />
+    <datalist id="s-orte">{orte.map((o) => <option value={o} />)}</datalist>
+  </div>
+  <div class="search-go">
+    <ZButton client:visible type="submit" variant="primary" full>{t('cta.suchen')}</ZButton>
+  </div>
+</form>
+
+<script>
+  import { slugify } from '../data/regionen';
+  document.querySelectorAll<HTMLFormElement>('form.search').forEach((form) => {
+    const seiten: string[] = JSON.parse(form.dataset.seiten || '[]');
+    form.addEventListener('submit', (e) => {
+      const kat = (form.elements.namedItem('kategorie') as HTMLSelectElement).value;
+      const ort = (form.elements.namedItem('ort') as HTMLInputElement).value.trim();
+      // Gibt es eine eigene Seite für Kategorie + Stadt, direkt dorthin.
+      if (kat && ort && seiten.includes(`${kat}/${slugify(ort)}`)) {
+        e.preventDefault();
+        location.href = `/${kat}/${slugify(ort)}/`;
+      } else if (kat && !ort) {
+        e.preventDefault();
+        location.href = `/${kat}/`;
+      }
+    });
+  });
+</script>
+
+<style>
+  .search { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) auto; gap: 24px; align-items: end; padding: clamp(18px, 2vw, 26px); background: rgba(251, 245, 238, .92); box-shadow: 0 20px 50px rgba(116, 73, 39, .12), inset 0 0 0 1px rgba(221, 189, 160, .8); }
+  .search-go { min-width: 170px; }
+  @media (max-width: 760px) { .search { grid-template-columns: minmax(0, 1fr); gap: 18px; } .search-go { min-width: 0; } }
+</style>

@@ -1,0 +1,70 @@
+---
+import { Image } from 'astro:assets';
+import logo from '../assets/brand/logo.png';
+import { KATEGORIEN } from '../data/kategorien';
+import { SITE } from '../data/site';
+const jahr = new Date().getFullYear();
+---
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="ft-top">
+      <a href="/" class="ft-logo" aria-label="ZARAFET Startseite">
+        <Image src={logo} alt="ZARAFET" width={320} densities={[1, 2]} />
+      </a>
+      <p class="ft-claim">The Art of Turkish Weddings.<br />Die besten Anbieter für türkische Hochzeiten in ganz Deutschland.</p>
+    </div>
+    <div class="ft-cols">
+      <div>
+        <h2>Entdecken</h2>
+        <ul>
+          {KATEGORIEN.slice(0, 6).map((k) => <li><a href={`/${k.slug}/`}>{k.tr}</a></li>)}
+          <li><a href="/anbieter/">Alle Anbieter</a></li>
+        </ul>
+      </div>
+      <div>
+        <h2>ZARAFET</h2>
+        <ul>
+          <li><a href="/inspiration/">Inspiration</a></li>
+          <li><a href="/fuer-anbieter/">Für Anbieter</a></li>
+          <li><a href="/fuer-anbieter/#gruendungspartner">Gründungspartner</a></li>
+          <li><a href="/ueber-uns/">Über uns</a></li>
+          <li><a href="/eintrag-melden/">Eintrag melden</a></li>
+        </ul>
+      </div>
+      <div>
+        <h2>Kontakt</h2>
+        <ul>
+          <li><a href={`mailto:${SITE.email}`}>{SITE.email}</a></li>
+          <li><a href={SITE.instagram} rel="noopener">Instagram</a></li>
+        </ul>
+        <p class="ft-lang">Deutsch · Türkçe und English folgen</p>
+      </div>
+    </div>
+    <div class="ft-legal">
+      <span>© {jahr} ZARAFET</span>
+      <nav aria-label="Rechtliches">
+        <a href="/impressum/">Impressum</a>
+        <a href="/datenschutz/">Datenschutz</a>
+        <a href="/nutzungsbedingungen/">Nutzungsbedingungen für Anbieter</a>
+      </nav>
+      <span>Ohne Cookies und ohne Tracking.</span>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .site-footer { background: var(--espresso); color: var(--bg); padding: clamp(56px, 8vw, 104px) 0 calc(28px + env(safe-area-inset-bottom, 0px)); }
+  .ft-top { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 40px; align-items: end; padding-bottom: 48px; border-bottom: 1px solid rgba(242, 227, 212, .2); }
+  .ft-logo :global(img) { width: min(320px, 80vw); height: auto; }
+  .ft-claim { font: italic 500 clamp(22px, 2.4vw, 30px)/1.3 var(--serif); margin: 0; }
+  .ft-cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px; padding: 44px 0; }
+  .ft-cols h2 { font: 500 13px/1 var(--sans); letter-spacing: .14em; text-transform: uppercase; color: var(--champagner); margin-bottom: 18px; }
+  .ft-cols ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+  .ft-cols a { text-decoration: none; overflow-wrap: anywhere; }
+  .ft-cols a:hover { text-decoration: underline; }
+  .ft-lang { font-size: 14px; margin-top: 22px; color: var(--champagner); }
+  .ft-legal { display: flex; flex-wrap: wrap; gap: 12px 28px; justify-content: space-between; font-size: 14px; padding-top: 24px; border-top: 1px solid rgba(242, 227, 212, .2); color: var(--champagner); }
+  .ft-legal nav { display: flex; flex-wrap: wrap; gap: 8px 22px; }
+  .ft-legal a { color: var(--bg); text-decoration: none; }
+  @media (max-width: 760px) { .ft-top { grid-template-columns: minmax(0, 1fr); } .ft-cols { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .ft-cols > div:last-child { grid-column: 1 / -1; } }
+</style>

@@ -1,0 +1,64 @@
+---
+import { Image, getImage } from 'astro:assets';
+import { getCollection, render, type CollectionEntry } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import MagazinCard from '../../components/MagazinCard.astro';
+import VendorCard from '../../components/VendorCard.astro';
+import { alleAnbieter } from '../../lib/anbieter';
+
+export async function getStaticPaths() {
+  const alle = await getCollection('magazin');
+  return alle.map((a) => ({ params: { slug: a.id }, props: { a, alle } }));
+}
+interface Props { a: CollectionEntry<'magazin'>; alle: CollectionEntry<'magazin'>[] }
+const { a, alle } = Astro.props;
+const d = a.data;
+const { Content } = await render(a);
+const vorgestellt = (await alleAnbieter()).filter((x) => d.anbieter.includes(x.slug));
+const weitere = alle.filter((x) => x.id !== a.id).slice(0, 2);
+const og = await getImage({ src: d.titelbild, width: 1200, format: 'jpg' });
+const datum = d.datum.toLocaleDateString('de-DE', { day: 'numeric', month: 'long', year: 'numeric' });
+---
+<Base title={d.titel} description={d.teaser} ogImage={og.src} noindex={d.platzhalter}
+  jsonLd={{ '@context': 'https://schema.org', '@type': 'Article', headline: d.titel, datePublished: d.datum.toISOString(), publisher: { '@type': 'Organization', name: 'ZARAFET' } }}>
+  <article>
+    <header class="a-head wrap">
+      <p class="a-meta"><a href="/inspiration/">Inspiration</a> · {d.thema} · {d.lesezeit} Min. Lesezeit · <time datetime={d.datum.toISOString()}>{datum}</time></p>
+      <h1>{d.titel}</h1>
+      <p class="lead">{d.teaser}</p>
+    </header>
+    <div class="wrap"><div class="a-img frame"><Image src={d.titelbild} alt={d.bildAlt} widths={[640, 1000, 1400]} sizes="(max-width: 1280px) 100vw, 1200px" loading="eager" /></div></div>
+    <div class="wrap a-body">
+      {d.platzhalter && <p class="placeholder-note">Platzhalter-Artikel für den Start.</p>}
+      <div class="prose"><Content /></div>
+    </div>
+    {vorgestellt.length > 0 && (
+      <section class="wrap a-vendors" aria-labelledby="v-h">
+        <h2 id="v-h">Vorgestellt in diesem Artikel</h2>
+        {vorgestellt.map((v) => <VendorCard a={v} variant="feature" />)}
+      </section>
+    )}
+  </article>
+  {weitere.length > 0 && (
+    <section class="band band--ivory" aria-labelledby="w-h">
+      <div class="wrap">
+        <h2 id="w-h" style="margin-bottom:32px">Weiterlesen</h2>
+        <div class="weiter">{weitere.map((w) => <MagazinCard a={w} />)}</div>
+      </div>
+    </section>
+  )}
+</Base>
+<style>
+  .a-head { padding-top: calc(env(safe-area-inset-top, 0px) + 140px); padding-bottom: 40px; }
+  .a-head h1 { font-size: clamp(42px, 5.6vw, 76px); max-width: 18ch; }
+  .a-head .lead { margin-top: 20px; }
+  .a-meta { font-size: 14px; font-weight: 500; letter-spacing: .06em; color: var(--bronze); margin-bottom: 18px; }
+  .a-meta a { text-decoration: none; }
+  .a-img { aspect-ratio: 16 / 8; }
+  .a-body { padding-block: clamp(40px, 6vw, 80px); display: grid; justify-items: center; }
+  .a-body .prose { font-size: 18px; }
+  .a-vendors { display: grid; gap: 28px; padding-bottom: clamp(56px, 8vw, 104px); }
+  .weiter { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(24px, 3vw, 40px); }
+  @media (max-width: 820px) { .a-head { padding-top: calc(env(safe-area-inset-top, 0px) + 110px); } .a-img { aspect-ratio: 4 / 3; } }
+  @media (max-width: 640px) { .weiter { grid-template-columns: minmax(0, 1fr); } }
+</style>

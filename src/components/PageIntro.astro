@@ -1,0 +1,19 @@
+---
+interface Props { titel: string; tr?: string; text?: string }
+const { titel, tr, text } = Astro.props;
+---
+<section class="intro">
+  <div class="wrap">
+    {tr && <p class="intro-tr tr rise">{tr}</p>}
+    <h1 class="rise rise-2">{titel}</h1>
+    {text && <p class="lead rise rise-3">{text}</p>}
+    <slot />
+  </div>
+</section>
+<style>
+  .intro { padding: calc(env(safe-area-inset-top, 0px) + 140px) 0 clamp(36px, 5vw, 64px); }
+  .intro h1 { max-width: 18ch; }
+  .intro .lead { margin-top: 20px; }
+  .intro-tr { margin: 0 0 10px; color: var(--bronze); font-size: clamp(20px, 2vw, 26px); }
+  @media (max-width: 820px) { .intro { padding-top: calc(env(safe-area-inset-top, 0px) + 110px); } }
+</style>

@@ -1,0 +1,46 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import PageIntro from '../components/PageIntro.astro';
+import mokka from '../assets/images/mokka.png';
+import ringe from '../assets/images/ringe.png';
+---
+<Base title="Über uns" description="Die Geschichte und Vision hinter ZARAFET, der Plattform für türkische Hochzeiten in Deutschland.">
+  <PageIntro tr="Hikâyemiz" titel="Über ZARAFET" text="Zarafet bedeutet Eleganz. Genau das wünschen wir jeder türkischen Hochzeit in Deutschland." />
+  <section class="band--tight" style="padding-top:0">
+    <div class="wrap story">
+      <div class="frame s-img"><Image src={mokka} alt="Mokka-Tassen und Lokum auf einem Messingtablett" widths={[400, 782]} sizes="(max-width: 900px) 100vw, 40vw" /></div>
+      <div class="prose">
+        <p class="placeholder-note">Platzhaltertext: Ersetze diese Absätze durch deine eigene Geschichte.</p>
+        <h2>Unsere Geschichte</h2>
+        <p>[Hier erzählst du, wie ZARAFET entstanden ist. Zum Beispiel: die eigene Hochzeit, die mühsame Suche nach Anbietern über Instagram und WhatsApp, und der Wunsch, dass es dafür einen schönen, verlässlichen Ort gibt.]</p>
+        <p>[Wer steht hinter ZARAFET? Ein, zwei Sätze zu dir oder deinem Team und zur Verbindung zur türkischen Kultur in Deutschland.]</p>
+        <h2>Unsere Vision</h2>
+        <p>[Wohin soll ZARAFET wachsen? Zum Beispiel: die erste Adresse für türkische Hochzeiten in ganz Deutschland, ein Magazin, das Traditionen modern erzählt, und eine Plattform, die gute Anbieter sichtbar macht.]</p>
+      </div>
+    </div>
+  </section>
+  <section class="band band--ivory">
+    <div class="wrap werte">
+      <h2>Wofür wir stehen</h2>
+      <ul>
+        <li><h3>Kultur mit Stolz</h3><p>Söz, Nişan, Kına und Düğün verdienen eine Bühne, die ihrer Schönheit gerecht wird.</p></li>
+        <li><h3>Kuratiert statt beliebig</h3><p>Wir sehen uns jeden Eintrag an. Lieber wenige gute Anbieter als viele mittelmäßige.</p></li>
+        <li><h3>Ehrlich</h3><p>Keine gekauften Bewertungen, keine erfundenen Zahlen, kein Tracking.</p></li>
+      </ul>
+      <div class="frame w-img"><Image src={ringe} alt="Zwei goldene Ringe mit rotem Samtband auf einem Tablett" widths={[400, 680]} sizes="(max-width: 900px) 100vw, 30vw" /></div>
+    </div>
+  </section>
+</Base>
+<style>
+  .story { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: clamp(32px, 6vw, 96px); align-items: start; padding-bottom: clamp(56px, 8vw, 104px); }
+  .s-img { aspect-ratio: 4 / 5; position: sticky; top: 110px; }
+  .story .prose h2:first-of-type { margin-top: 0; }
+  .werte { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr) minmax(0, .9fr); gap: clamp(28px, 4vw, 64px); align-items: start; }
+  .werte ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 28px; }
+  .werte li { border-top: 1px solid var(--karamell); padding-top: 16px; }
+  .werte h3 { margin-bottom: 8px; }
+  .werte p { margin: 0; }
+  .w-img { aspect-ratio: 4 / 5; }
+  @media (max-width: 900px) { .story, .werte { grid-template-columns: minmax(0, 1fr); } .s-img { position: static; aspect-ratio: 4 / 3; } }
+</style>

@@ -1,0 +1,13 @@
+---
+import Base from '../layouts/Base.astro';
+import PageIntro from '../components/PageIntro.astro';
+import ZButton from '../components/ui/ZButton.jsx';
+---
+<Base title="Seite nicht gefunden" description="Diese Seite gibt es nicht." noindex>
+  <PageIntro tr="Aradığınız sayfa bulunamadı." titel="Diese Seite gibt es nicht." text="Vielleicht wurde sie verschoben. Beginnen Sie am besten mit der Suche nach Anbietern.">
+    <div style="display:flex;gap:16px;flex-wrap:wrap;margin-top:32px;padding-bottom:80px">
+      <ZButton client:visible href="/anbieter/" variant="primary">Anbieter finden</ZButton>
+      <ZButton client:visible href="/" variant="secondary">Zur Startseite</ZButton>
+    </div>
+  </PageIntro>
+</Base>

@@ -1,0 +1,120 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageIntro from '../../components/PageIntro.astro';
+import ResultList from '../../components/ResultList.astro';
+import { alleAnbieter } from '../../lib/anbieter';
+import { KATEGORIEN } from '../../data/kategorien';
+import { BUNDESLAENDER, METROPOLREGIONEN, STAEDTE } from '../../data/regionen';
+
+const list = await alleAnbieter();
+const staedte = Object.keys(STAEDTE).sort((a, b) => a.localeCompare(b, 'de'));
+---
+<Base title="Anbieter finden" description="Hochzeitsdienstleister für türkische Hochzeiten in ganz Deutschland: filtern nach Kategorie, Stadt, Bundesland, Region und Preisniveau.">
+  <PageIntro tr="Düğününüz için en iyileri." titel="Anbieter finden" text="Filtern Sie nach Kategorie, Ort und Preisniveau. Empfohlene Anbieter stehen oben." />
+  <section class="band--tight">
+    <div class="wrap">
+      <form class="filters" id="filters" role="search" aria-label="Anbieter filtern">
+        <details class="f-toggle" open>
+          <summary>Filter</summary>
+          <div class="f-grid">
+            <div class="field">
+              <label for="f-kategorie">Kategorie</label>
+              <select id="f-kategorie" name="kategorie">
+                <option value="">Alle</option>
+                {KATEGORIEN.map((k) => <option value={k.slug}>{k.tr}</option>)}
+              </select>
+            </div>
+            <div class="field">
+              <label for="f-ort">Stadt oder Region</label>
+              <input id="f-ort" name="ort" list="f-orte" autocomplete="off" placeholder="z. B. Köln" />
+              <datalist id="f-orte">{[...METROPOLREGIONEN, ...staedte].map((o) => <option value={o} />)}</datalist>
+            </div>
+            <div class="field">
+              <label for="f-bundesland">Bundesland</label>
+              <select id="f-bundesland" name="bundesland">
+                <option value="">Alle</option>
+                {BUNDESLAENDER.map((b) => <option value={b}>{b}</option>)}
+              </select>
+            </div>
+            <div class="field">
+              <label for="f-preis">Preisniveau</label>
+              <select id="f-preis" name="preis">
+                <option value="">Alle</option>
+                <option value="1">€</option>
+                <option value="2">€€</option>
+                <option value="3">€€€</option>
+                <option value="4">€€€€</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="f-name">Name</label>
+              <input id="f-name" name="name" type="search" placeholder="Anbieter suchen" />
+            </div>
+          </div>
+        </details>
+        <p class="f-count" aria-live="polite"><span data-count>{list.length}</span> Anbieter <button type="reset" class="f-reset">Filter zurücksetzen</button></p>
+      </form>
+      <ResultList list={list} />
+    </div>
+  </section>
+</Base>
+
+<script>
+  const form = document.getElementById('filters') as HTMLFormElement;
+  const cards = [...document.querySelectorAll<HTMLElement>('[data-results] .vc')];
+  const empty = document.querySelector<HTMLElement>('[data-empty]');
+  const count = document.querySelector<HTMLElement>('[data-count]');
+  const norm = (s: string) => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').trim();
+  const fields = ['kategorie', 'ort', 'bundesland', 'preis', 'name'] as const;
+
+  // Werte aus der Adresse übernehmen (z. B. aus der Suche auf der Startseite)
+  const params = new URLSearchParams(location.search);
+  fields.forEach((f) => {
+    const v = params.get(f);
+    const el = form.elements.namedItem(f) as HTMLInputElement | null;
+    if (v && el) el.value = v;
+  });
+
+  function apply() {
+    const v = Object.fromEntries(fields.map((f) => [f, (form.elements.namedItem(f) as HTMLInputElement).value]));
+    let shown = 0;
+    cards.forEach((c) => {
+      const d = c.dataset;
+      const ort = norm(v.ort);
+      const ok =
+        (!v.kategorie || d.kategorie === v.kategorie) &&
+        (!ort || [d.stadt, d.region, d.bundesland].some((x) => x && norm(x).includes(ort))) &&
+        (!v.bundesland || d.bundesland === v.bundesland) &&
+        (!v.preis || d.preis === v.preis) &&
+        (!v.name || (d.name ?? '').includes(norm(v.name)));
+      c.hidden = !ok;
+      if (ok) shown++;
+    });
+    if (count) count.textContent = String(shown);
+    if (empty) empty.hidden = shown > 0;
+    const q = new URLSearchParams(Object.entries(v).filter(([, x]) => x));
+    history.replaceState(null, '', q.toString() ? `?${q}` : location.pathname);
+  }
+  form.addEventListener('input', apply);
+  form.addEventListener('submit', (e) => { e.preventDefault(); apply(); });
+  form.addEventListener('reset', () => setTimeout(apply));
+  if (matchMedia('(max-width: 760px)').matches) form.querySelector('details')?.removeAttribute('open');
+  apply();
+</script>
+
+<style>
+  .filters { margin-bottom: clamp(32px, 4vw, 48px); }
+  .f-toggle summary { display: none; }
+  .f-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 22px; padding: 22px; background: var(--white-soft); box-shadow: inset 0 0 0 1px var(--champagner); }
+  .f-count { display: flex; gap: 18px; align-items: baseline; flex-wrap: wrap; margin: 16px 0 0; font-size: 15px; }
+  .f-count span { font-weight: 500; }
+  .f-reset { background: none; border: 0; padding: 0; font: inherit; color: var(--espresso); text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
+  @media (max-width: 1000px) { .f-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 760px) {
+    .f-toggle summary { display: flex; justify-content: space-between; align-items: center; min-height: 52px; padding: 0 18px; box-shadow: inset 0 0 0 1px var(--espresso); font-weight: 500; letter-spacing: .12em; text-transform: uppercase; font-size: 14px; cursor: pointer; list-style: none; }
+    .f-toggle summary::-webkit-details-marker { display: none; }
+    .f-toggle summary::after { content: '+'; font-size: 20px; }
+    .f-toggle[open] summary::after { content: '–'; }
+    .f-grid { grid-template-columns: minmax(0, 1fr); margin-top: 8px; }
+  }
+</style>

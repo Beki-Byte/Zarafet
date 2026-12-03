@@ -1,0 +1,97 @@
+---
+import { Image } from 'astro:assets';
+import Badges from './Badges.astro';
+import { kategorie } from '../data/kategorien';
+import { preisLabel, telHref, type Anbieter } from '../lib/anbieter';
+
+interface Props { a: Anbieter; variant?: 'feature' | 'card' | 'row'; eager?: boolean }
+const { a, variant = a.data.paket === 'basic' ? 'row' : 'card', eager = false } = Astro.props;
+const d = a.data;
+const kat = kategorie(d.kategorie);
+const href = `/anbieter/${a.slug}/`;
+const preis = a.limits.preise ? preisLabel(d.preisniveau) : '';
+const filterData = {
+  'data-kategorie': d.kategorie,
+  'data-stadt': d.stadt,
+  'data-bundesland': a.bundesland,
+  'data-region': a.region ?? '',
+  'data-preis': d.preisniveau ?? '',
+  'data-name': d.name.toLowerCase(),
+  'data-paket': d.paket,
+};
+---
+{variant === 'feature' && (
+  <article class="vc vc--feature" {...filterData}>
+    <a href={href} class="vc-img frame" tabindex="-1" aria-hidden="true">
+      <Image src={d.titelbild} alt="" widths={[480, 800, 1100]} sizes="(max-width: 760px) 100vw, 58vw" loading={eager ? 'eager' : 'lazy'} />
+    </a>
+    <div class="vc-body">
+      <Badges a={a} />
+      <p class="vc-kat">{kat?.tr} · {kat?.de}</p>
+      <h3><a href={href}>{d.name}</a></h3>
+      <p class="vc-ort">{d.stadt}{a.region && a.region !== d.stadt ? ` · ${a.region}` : ''}{preis && <span> · {preis}</span>}</p>
+      {d.kurz && <p class="vc-kurz">{d.kurz}</p>}
+      <a href={href} class="vc-more">Profil ansehen</a>
+    </div>
+  </article>
+)}
+{variant === 'card' && (
+  <article class="vc vc--card" {...filterData}>
+    <a href={href} class="vc-img frame" tabindex="-1" aria-hidden="true">
+      <Image src={d.titelbild} alt="" widths={[360, 560, 760]} sizes="(max-width: 640px) 90vw, (max-width: 1100px) 45vw, 30vw" loading={eager ? 'eager' : 'lazy'} />
+      <span class="vc-badges"><Badges a={a} /></span>
+    </a>
+    <p class="vc-kat">{kat?.tr}</p>
+    <h3><a href={href}>{d.name}</a></h3>
+    <p class="vc-ort">{d.stadt}{preis && <span> · {preis}</span>}</p>
+  </article>
+)}
+{variant === 'row' && (
+  <article class="vc vc--row" {...filterData}>
+    <a href={href} class="vc-img frame" tabindex="-1" aria-hidden="true">
+      <Image src={d.titelbild} alt="" width={160} densities={[1, 2]} loading="lazy" />
+    </a>
+    <div>
+      <p class="vc-kat">{kat?.tr}</p>
+      <h3><a href={href}>{d.name}</a></h3>
+      <p class="vc-ort">{d.stadt}</p>
+    </div>
+    <div class="vc-side">
+      <Badges a={a} nurBeispiel />
+      <a href={telHref(d.telefon)} class="vc-tel">{d.telefon}</a>
+    </div>
+  </article>
+)}
+
+<style>
+  .vc h3 { font-size: clamp(24px, 2.2vw, 30px); }
+  .vc h3 a { text-decoration: none; }
+  .vc h3 a::after { content: ''; position: absolute; inset: 0; }
+  .vc { position: relative; }
+  .vc-kat { font-size: 13px; font-weight: 500; letter-spacing: .08em; color: var(--bronze); margin: 0 0 6px; }
+  .vc-ort { font-size: 15px; margin: 6px 0 0; }
+  .vc-img { display: block; }
+
+  .vc--card .vc-img { aspect-ratio: 4 / 5; margin-bottom: 16px; }
+  .vc-badges { position: absolute; left: 12px; top: 12px; right: 12px; z-index: 1; }
+
+  .vc--feature { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: clamp(24px, 4vw, 56px); align-items: center; padding: clamp(14px, 1.6vw, 20px); background: var(--white-soft); box-shadow: inset 0 0 0 1px var(--gold); }
+  .vc--feature .vc-img { aspect-ratio: 3 / 2; }
+  .vc--feature h3 { font-size: clamp(32px, 3.4vw, 46px); margin-top: 6px; }
+  .vc--feature .vc-kat { margin-top: 18px; }
+  .vc-kurz { margin: 16px 0 0; max-width: 46ch; }
+  .vc-more { display: inline-block; margin-top: 20px; font-size: 14px; font-weight: 500; letter-spacing: .12em; text-transform: uppercase; text-decoration: none; border-bottom: 1px solid var(--gold); padding-bottom: 4px; }
+
+  .vc--row { display: grid; grid-template-columns: 96px minmax(0, 1fr) auto; gap: 18px; align-items: center; padding: 14px 0; border-bottom: 1px solid var(--champagner); }
+  .vc--row .vc-img { aspect-ratio: 1; }
+  .vc--row h3 { font-size: 24px; }
+  .vc--row .vc-ort { margin-top: 2px; }
+  .vc-side { display: grid; gap: 8px; justify-items: end; }
+  .vc-tel { position: relative; z-index: 1; font-size: 15px; font-weight: 500; white-space: nowrap; }
+
+  @media (max-width: 760px) {
+    .vc--feature { grid-template-columns: minmax(0, 1fr); }
+    .vc--row { grid-template-columns: 72px minmax(0, 1fr); }
+    .vc-side { grid-column: 2; justify-items: start; }
+  }
+</style>

@@ -1,0 +1,49 @@
+---
+import { kategorie } from '../data/kategorien';
+const schritte = [
+  { tr: 'Kız İsteme & Söz', de: 'Das Versprechen', text: 'Die Familien kommen zusammen, man trinkt Mokka und gibt sich das Wort.', links: ['nisan-mekanlari', 'ikram-pasta'] },
+  { tr: 'Nişan', de: 'Die Verlobung', text: 'Die Ringe, verbunden mit rotem Band, werden durchgeschnitten. Der erste große Abend.', links: ['nisan-mekanlari', 'fotograf-video'] },
+  { tr: 'Kına Gecesi', de: 'Der Kına-Abend', text: 'Roter Schleier, Kerzen, Lieder und Henna in der Hand der Braut. Der emotionalste Abend.', links: ['kina-mekanlari', 'dugun-dekorasyonu', 'gelinlik'] },
+  { tr: 'Düğün', de: 'Die Hochzeit', text: 'Davul & Zurna, der erste Tanz, die takı merasimi und ein Fest für alle.', links: ['dugun-salonlari', 'muzik-orkestra', 'gelin-sac-makyaj'] },
+];
+---
+<section class="band band--ivory journey" aria-labelledby="journey-h">
+  <div class="wrap">
+    <div class="section-head">
+      <div>
+        <h2 id="journey-h">Der Weg zur Hochzeit</h2>
+        <p>Eine türkische Hochzeit ist nicht ein Tag, sondern eine Reihe von Festen. Für jedes finden Sie hier die passenden Menschen.</p>
+      </div>
+    </div>
+    <ol class="steps">
+      {schritte.map((s, i) => (
+        <li class="step">
+          <span class="num" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+          <h3><span class="tr">{s.tr}</span></h3>
+          <p class="de">{s.de}</p>
+          <p>{s.text}</p>
+          <ul>
+            {s.links.map((l) => <li><a href={`/${l}/`}>{kategorie(l)?.tr}</a></li>)}
+          </ul>
+        </li>
+      ))}
+    </ol>
+  </div>
+</section>
+
+<style>
+  .steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); position: relative; }
+  .steps::before { content: ''; position: absolute; left: 0; right: 0; top: 22px; border-top: 1px solid var(--karamell); }
+  .step { padding: 0 28px 0 0; position: relative; }
+  .num { position: relative; display: inline-grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--ivory); box-shadow: inset 0 0 0 1px var(--karamell); font: 500 16px var(--serif); margin-bottom: 24px; }
+  .step h3 { font-size: clamp(28px, 2.6vw, 36px); }
+  .step h3 .tr { font-size: 1em; }
+  .de { font-size: 14px; font-weight: 500; letter-spacing: .08em; color: var(--bronze); margin: 6px 0 12px; }
+  .step ul { list-style: none; padding: 0; margin: 14px 0 0; display: grid; gap: 6px; font-size: 15px; font-weight: 500; }
+  .step ul a { text-decoration: none; border-bottom: 1px solid var(--gold); }
+  @media (max-width: 960px) {
+    .steps { grid-template-columns: repeat(4, minmax(260px, 1fr)); overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 12px; }
+    .step { scroll-snap-align: start; }
+    .steps::before { width: calc(4 * 260px); right: auto; }
+  }
+</style>
