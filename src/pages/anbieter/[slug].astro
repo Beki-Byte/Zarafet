@@ -95,7 +95,7 @@ const jsonLd = d.beispielprofil ? undefined : {
               ))}
             </ul>
             {L.video && d.video && <p class="p-video"><a href={d.video} rel="noopener">Video ansehen</a></p>}
-            <dialog class="lb" data-lightbox aria-label="Bildansicht">
+            <dialog class="lb" data-lenis-prevent data-lightbox aria-label="Bildansicht">
               <img alt="" />
               <button type="button" class="lb-close" data-close>Schließen</button>
               <button type="button" class="lb-prev" data-prev aria-label="Vorheriges Bild">←</button>

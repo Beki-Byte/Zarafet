@@ -45,7 +45,7 @@ const active = (href: string) => path.startsWith(href);
       </button>
     </div>
   </GlassSurface>
-  <nav id="mnav" class="mnav" aria-label="Mobile Navigation" hidden>
+  <nav id="mnav" class="mnav" data-lenis-prevent aria-label="Mobile Navigation" hidden>
     {nav.map((n) => <a href={n.href} aria-current={active(n.href) ? 'page' : undefined}>{n.label}</a>)}
     <a href="/fuer-anbieter/#gruendungspartner" class="mnav-cta">{t('cta.gruender')}</a>
   </nav>
@@ -74,7 +74,9 @@ const active = (href: string) => path.startsWith(href);
     top: calc(env(safe-area-inset-top, 0px) + 12px);
     left: max(2.5vw, 10px); right: max(2.5vw, 10px);
     max-width: 1320px; margin-inline: auto;
+    transition: transform .6s var(--ease), opacity .4s;
   }
+  .site-header.is-hidden { transform: translateY(calc(-100% - 24px)); opacity: 0; }
   .site-header :global(.glass-surface__content) { padding: 0; }
   .hdr { width: 100%; display: flex; align-items: center; gap: 28px; padding: 10px 10px 10px 22px; min-height: 64px; }
   .hdr-logo { flex: none; display: block; }

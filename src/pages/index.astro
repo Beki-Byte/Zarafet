@@ -31,25 +31,30 @@ const jsonLd = {
   areaServed: 'DE',
 };
 ---
-<Base title="ZARAFET" description="ZARAFET bringt türkische Paare in ganz Deutschland mit den besten Hochzeitsdienstleistern zusammen: Düğün Salonları, Kına Mekanları, Fotografen, Brautmode und mehr." jsonLd={jsonLd}>
+<Base page="home" title="ZARAFET" description="ZARAFET bringt türkische Paare in ganz Deutschland mit den besten Hochzeitsdienstleistern zusammen: Düğün Salonları, Kına Mekanları, Fotografen, Brautmode und mehr." jsonLd={jsonLd}>
   <section class="hero">
+    <div class="hero-bg" aria-hidden="true"></div>
     <div class="wrap hero-grid">
       <div class="hero-text">
-        <Image src={logo} alt="ZARAFET, The Art of Turkish Weddings" width={420} densities={[1, 2]} loading="eager" class="hero-logo rise" />
-        <h1 class="rise rise-2">Her şey hayalinizdeki düğün için.</h1>
-        <p class="lead rise rise-3">Für die Hochzeit, von der Sie träumen. Die besten Anbieter für türkische Hochzeiten in ganz Deutschland, von Söz und Nişan über Kına bis zum Düğün.</p>
-        <div class="hero-cta rise rise-3"><ZButton client:load href="/planer/" variant="primary">Ihren Hochzeitsplan erstellen</ZButton><span class="small muted">7 Fragen, 2 Minuten</span></div>
+        <Image src={logo} alt="ZARAFET, The Art of Turkish Weddings" width={420} densities={[1, 2]} loading="eager" class="hero-logo" />
+        <h1>Her şey hayalinizdeki düğün için.</h1>
+        <p class="lead">Für die Hochzeit, von der Sie träumen. Die besten Anbieter für türkische Hochzeiten in ganz Deutschland, von Söz und Nişan über Kına bis zum Düğün.</p>
+        <div class="hero-cta"><span class="magnet" data-magnetic="0.25"><ZButton client:load href="/planer/" variant="primary">Ihren Hochzeitsplan erstellen</ZButton></span><span class="small muted">7 Fragen, 2 Minuten</span></div>
       </div>
       <div class="hero-collage" aria-hidden="true">
-        <div class="frame c1"><Image src={saal} alt="" widths={[480, 720, 952]} sizes="(max-width: 900px) 60vw, 34vw" loading="eager" fetchpriority="high" /></div>
-        <div class="frame c2"><Image src={kina} alt="" widths={[300, 600]} sizes="(max-width: 900px) 38vw, 18vw" loading="eager" /></div>
-        <div class="frame c3"><Image src={kleid} alt="" widths={[300, 600]} sizes="(max-width: 900px) 38vw, 16vw" loading="eager" /></div>
+        <div class="frame c1" data-depth="1"><Image src={saal} alt="" widths={[480, 720, 952]} sizes="(max-width: 900px) 60vw, 34vw" loading="eager" fetchpriority="high" /></div>
+        <div class="frame c2" data-depth="2"><Image src={kina} alt="" widths={[300, 600]} sizes="(max-width: 900px) 38vw, 18vw" loading="eager" /></div>
+        <div class="frame c3" data-depth="3"><Image src={kleid} alt="" widths={[300, 600]} sizes="(max-width: 900px) 38vw, 16vw" loading="eager" /></div>
       </div>
     </div>
-    <div class="wrap hero-search rise rise-3">
+    <div class="wrap hero-search">
       <SearchForm />
     </div>
   </section>
+
+  <div class="feste-band fx-marquee" aria-hidden="true">
+    <div>{['Kız İsteme', 'Söz', 'Nişan', 'Kına Gecesi', 'Gelin Alma', 'Düğün', 'Takı Merasimi'].map((f) => <span>{f}<i>✦</i></span>)}</div>
+  </div>
 
   <Journey />
 
@@ -91,9 +96,9 @@ const jsonLd = {
     <div class="wrap de-grid">
       <div>
         <h2 id="de-h">In ganz Deutschland</h2>
-        <p class="lead">Von Berlin bis München, vom Ruhrgebiet bis Hamburg. Finden Sie Anbieter in Ihrer Region.</p>
+        <p class="lead" data-highlight>Von Berlin bis München, vom Ruhrgebiet bis Hamburg. Finden Sie Anbieter in Ihrer Region.</p>
       </div>
-      <ul class="regions">
+      <ul class="regions" data-rise>
         {METROPOLREGIONEN.map((r) => <li><a href={`/anbieter/?ort=${encodeURIComponent(r)}`}>{r}</a></li>)}
       </ul>
     </div>
@@ -120,19 +125,29 @@ const jsonLd = {
       <div>
         <p class="tr partner-tr">Kurucu ortaklarımız olun.</p>
         <h2 id="partner-h">Werden Sie Gründungspartner</h2>
-        <p class="lead">Die ersten {SITE.gruenderPlaetzeGesamt} Anbieter erhalten ZARAFET Premium sechs Monate kostenlos. Ihre Arbeit, präsentiert wie in einem Hochzeitsmagazin.</p>
+        <p class="lead" data-highlight>Die ersten {SITE.gruenderPlaetzeGesamt} Anbieter erhalten ZARAFET Premium sechs Monate kostenlos. Ihre Arbeit, präsentiert wie in einem Hochzeitsmagazin.</p>
       </div>
       <div class="partner-side">
         <p class="count"><span>{frei}</span> von {SITE.gruenderPlaetzeGesamt} Plätzen frei</p>
-        <ZButton client:visible href="/fuer-anbieter/#gruendungspartner" variant="special" onDark>Jetzt Gründungspartner werden</ZButton>
+        <span class="magnet" data-magnetic="0.25"><ZButton client:visible href="/fuer-anbieter/#gruendungspartner" variant="special" onDark>Jetzt Gründungspartner werden</ZButton></span>
         <a class="partner-more" href="/fuer-anbieter/">Pakete und Preise ansehen</a>
       </div>
     </div>
   </section>
 </Base>
 
+<script>
+  import '../scripts/home';
+</script>
+
 <style>
-  .hero { padding: calc(env(safe-area-inset-top, 0px) + 128px) 0 0; background: linear-gradient(180deg, var(--bg) 0%, var(--bg) 70%, var(--ivory) 70%); }
+  .hero { position: relative; overflow: hidden; padding: calc(env(safe-area-inset-top, 0px) + 128px) 0 clamp(40px, 5vw, 72px); background: linear-gradient(180deg, var(--bg) 0%, var(--bg) 70%, var(--ivory) 70%); }
+  .hero-bg { position: absolute; inset: 0; background: radial-gradient(120% 90% at 70% 20%, var(--white-soft), transparent 60%), var(--bg); }
+  .hero-grid, .hero-search { position: relative; }
+  .magnet { display: inline-block; }
+  .feste-band { background: var(--bg); padding: clamp(28px, 4vw, 52px) 0; border-bottom: 1px solid var(--champagner); }
+  .feste-band span { display: inline-flex; align-items: center; gap: clamp(24px, 3vw, 48px); margin-right: clamp(24px, 3vw, 48px); font: italic 400 clamp(48px, 8vw, 128px)/1.1 var(--serif); color: var(--bronze); }
+  .feste-band i { font-style: normal; font-size: .28em; color: var(--gold); }
   .hero-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: clamp(32px, 5vw, 80px); align-items: center; }
   .hero-text :global(.hero-logo) { width: min(420px, 78vw); height: auto; margin: 0 0 clamp(28px, 4vw, 48px); }
   .hero h1 { font-size: clamp(46px, 6vw, 84px); max-width: 12ch; }

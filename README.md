@@ -35,6 +35,15 @@ Neue Städte: `src/data/regionen.ts`.
 | Farben und Schriften | `src/styles/global.css` |
 | Texte der Oberfläche (für TR/EN vorbereitet) | `src/i18n/ui.ts` |
 | Button-, Glas- und Rahmeneffekte (React Bits) | `src/components/reactbits/` |
+| Scroll-Animationen und Effekte | `src/fx/`, `src/scripts/motion.ts`, `src/scripts/home.ts` |
+
+## Bewegung
+
+- Bausteine (GSAP, Lenis, three.js) in `src/fx/`, Regie in `src/scripts/motion.ts` (alle Seiten) und `src/scripts/home.ts` (Startseite).
+- Startseite: Preloader, Seiden-Shader im Hero, Laufband der Feste, gepinnte Geschichte „Der Weg zur Hochzeit“ (goldene Partikel: Söz → Nişan → Kına → Düğün-Blume).
+- Alle Seiten: weiches Scrollen, Überschriften steigen aus einer Maske, Bilder öffnen sich, eigener Cursor, Header blendet beim Runterscrollen aus.
+- Wer im System „Bewegung reduzieren“ eingestellt hat, sieht eine ruhige Fassung ohne Animation. Testen mit `?tier=low`, `?tier=mid`, `?tier=high`.
+- Es wird nichts im Browser gespeichert.
 
 ## Für später vorbereitet
 
