@@ -40,6 +40,13 @@ const og = new URL(ogImage, Astro.site);
     <meta property="og:locale" content="de_DE" />
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="sitemap" href="/sitemap-index.xml" />
+    <script is:inline>
+      // Sanfter Auftritt: Seitenkopf bleibt kurz verdeckt, bis die Bewegung bereit ist (nie länger als 2,5 s).
+      if (!matchMedia('(prefers-reduced-motion: reduce)').matches && !/tier=low/.test(location.search)) {
+        document.documentElement.classList.add('motion-pending');
+        setTimeout(function () { document.documentElement.classList.remove('motion-pending'); }, 2500);
+      }
+    </script>
     {jsonLd && <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
   </head>
   <body>
@@ -49,5 +56,8 @@ const og = new URL(ogImage, Astro.site);
       <slot />
     </main>
     <Footer />
+    <script>
+      import '../scripts/motion';
+    </script>
   </body>
 </html>

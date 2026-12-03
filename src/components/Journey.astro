@@ -16,6 +16,8 @@ const schritte = [
       </div>
       <a class="more" href="/planer/">Ihren Plan erstellen</a>
     </div>
+    <div class="steps-wrap">
+    <span class="steps-line" aria-hidden="true"></span>
     <ol class="steps">
       {schritte.map((s, i) => (
         <li class="step">
@@ -29,20 +31,25 @@ const schritte = [
         </li>
       ))}
     </ol>
+    </div>
   </div>
 </section>
 
 <style>
   .steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); position: relative; }
   .steps::before { content: ''; position: absolute; left: 0; right: 0; top: 22px; border-top: 1px solid var(--karamell); }
+  .steps-wrap { position: relative; }
+  .steps-line { position: absolute; left: 0; right: 0; top: 22px; height: 1px; background: var(--gold); transform: scaleX(0); transform-origin: left center; }
   .step { padding: 0 28px 0 0; position: relative; }
-  .num { position: relative; display: inline-grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--ivory); box-shadow: inset 0 0 0 1px var(--karamell); font: 500 16px var(--serif); margin-bottom: 24px; }
+  .num { position: relative; display: inline-grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--ivory); box-shadow: inset 0 0 0 1px var(--karamell); font: 500 16px var(--serif); margin-bottom: 24px; transition: background-color .9s var(--ease), color .9s var(--ease), box-shadow .9s var(--ease); }
+  .num.is-on { background: var(--espresso); color: var(--bg); box-shadow: inset 0 0 0 1px var(--espresso), 0 0 0 5px var(--ivory), 0 0 0 6px var(--gold); }
   .step h3 { font-size: clamp(28px, 2.6vw, 36px); }
   .step h3 .tr { font-size: 1em; }
   .de { font-size: 14px; font-weight: 500; letter-spacing: .08em; color: var(--bronze); margin: 6px 0 12px; }
   .step ul { list-style: none; padding: 0; margin: 14px 0 0; display: grid; gap: 6px; font-size: 15px; font-weight: 500; }
   .step ul a { text-decoration: none; border-bottom: 1px solid var(--gold); }
   @media (max-width: 960px) {
+    .steps-line { display: none; }
     .steps { grid-template-columns: repeat(4, minmax(260px, 1fr)); overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 12px; }
     .step { scroll-snap-align: start; }
     .steps::before { width: calc(4 * 260px); right: auto; }

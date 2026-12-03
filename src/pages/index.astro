@@ -15,6 +15,8 @@ import logo from '../assets/brand/logo.png';
 import saal from '../assets/images/saal.png';
 import kina from '../assets/images/kina-hand.png';
 import kleid from '../assets/images/brautkleid.png';
+import ringe from '../assets/images/ringe.png';
+import mokka from '../assets/images/mokka.png';
 
 const anbieter = await alleAnbieter();
 const startseite = anbieter.filter((a) => a.data.paket === 'elite' && a.data.startseite).slice(0, 3);
@@ -41,7 +43,12 @@ const jsonLd = {
         <div class="hero-cta rise rise-3"><ZButton client:load href="/planer/" variant="primary">Ihren Hochzeitsplan erstellen</ZButton><span class="small muted">7 Fragen, 2 Minuten</span></div>
       </div>
       <div class="hero-collage" aria-hidden="true">
-        <div class="frame c1"><Image src={saal} alt="" widths={[480, 720, 952]} sizes="(max-width: 900px) 60vw, 34vw" loading="eager" fetchpriority="high" /></div>
+        <div class="frame c1">
+          <div class="slide" data-slide><Image src={saal} alt="" widths={[480, 720, 952]} sizes="(max-width: 900px) 60vw, 34vw" loading="eager" fetchpriority="high" /></div>
+          <div class="slide" data-slide><Image src={ringe} alt="" widths={[480, 720]} sizes="(max-width: 900px) 60vw, 34vw" /></div>
+          <div class="slide" data-slide><Image src={mokka} alt="" widths={[480, 720]} sizes="(max-width: 900px) 60vw, 34vw" /></div>
+          <p class="hero-fest"><span data-label>Düğün</span><span data-label>Nişan</span><span data-label>Söz</span></p>
+        </div>
         <div class="frame c2"><Image src={kina} alt="" widths={[300, 600]} sizes="(max-width: 900px) 38vw, 18vw" loading="eager" /></div>
         <div class="frame c3"><Image src={kleid} alt="" widths={[300, 600]} sizes="(max-width: 900px) 38vw, 16vw" loading="eager" /></div>
       </div>
@@ -93,7 +100,7 @@ const jsonLd = {
         <h2 id="de-h">In ganz Deutschland</h2>
         <p class="lead">Von Berlin bis München, vom Ruhrgebiet bis Hamburg. Finden Sie Anbieter in Ihrer Region.</p>
       </div>
-      <ul class="regions">
+      <ul class="regions" data-rise>
         {METROPOLREGIONEN.map((r) => <li><a href={`/anbieter/?ort=${encodeURIComponent(r)}`}>{r}</a></li>)}
       </ul>
     </div>
@@ -131,6 +138,10 @@ const jsonLd = {
   </section>
 </Base>
 
+<script>
+  import '../scripts/home';
+</script>
+
 <style>
   .hero { padding: calc(env(safe-area-inset-top, 0px) + 128px) 0 0; background: linear-gradient(180deg, var(--bg) 0%, var(--bg) 70%, var(--ivory) 70%); }
   .hero-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: clamp(32px, 5vw, 80px); align-items: center; }
@@ -139,6 +150,13 @@ const jsonLd = {
   .hero .lead { margin-top: 24px; }
   .hero-collage { display: grid; grid-template-columns: 1.15fr 1fr; grid-template-rows: auto auto; gap: 14px; }
   .c1 { grid-column: 1 / -1; aspect-ratio: 476 / 360; }
+  .c1 .slide { position: absolute; inset: 0; }
+  .c1 .slide :global(img) { height: 100%; }
+  .c1 .slide + .slide { opacity: 0; }
+  .hero-fest { display: none; position: absolute; z-index: 3; left: 14px; bottom: 14px; margin: 0; padding: 8px 14px; gap: 14px; background: rgba(242, 227, 212, .92); font: italic 500 17px/1 var(--serif); }
+  .hero-fest span { color: var(--karamell); transition: color 1.2s var(--ease); }
+  .hero-fest span.is-on { color: var(--espresso); }
+  :global(html[data-tier='high']) .hero-fest, :global(html[data-tier='mid']) .hero-fest { display: flex; }
   .c2 { aspect-ratio: 1; }
   .c3 { aspect-ratio: 314 / 340; margin-top: -48px; margin-right: 10%; box-shadow: 0 0 0 10px var(--bg); }
   .hero-search { margin-top: clamp(32px, 4vw, 56px); }
