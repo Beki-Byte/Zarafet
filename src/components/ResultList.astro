@@ -17,6 +17,7 @@ const basic = list.filter((a) => a.data.paket === 'basic');
     <h2>Hier entsteht etwas Schönes.</h2>
     <p>Für diese Auswahl gibt es noch keine Anbieter. Kennen Sie jemanden, der hierher gehört? Oder sind Sie es selbst?</p>
     <ZButton client:visible href="/fuer-anbieter/#gruendungspartner" variant="secondary">Gründungspartner werden</ZButton>
+    <p class="empty-plan">Sie planen gerade? Der <a href="/planer/">Hochzeitsplaner</a> zeigt Ihnen, was Sie wann buchen sollten.</p>
   </div>
 </div>
 <style>
@@ -27,6 +28,7 @@ const basic = list.filter((a) => a.data.paket === 'basic');
   .empty { padding: clamp(40px, 6vw, 72px) 0; max-width: 56ch; }
   .empty .tr { color: var(--bronze); margin: 0 0 8px; }
   .empty h2 { margin-bottom: 14px; }
+  .empty-plan { margin-top: 24px; font-size: 15px; }
   @media (max-width: 1000px) { .r-premium { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   @media (max-width: 600px) { .r-premium { grid-template-columns: minmax(0, 1fr); } }
 </style>

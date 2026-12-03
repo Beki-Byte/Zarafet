@@ -1,0 +1,485 @@
+---
+import { Image, getImage } from 'astro:assets';
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import ZButton from '../components/ui/ZButton.jsx';
+import { alleAnbieter } from '../lib/anbieter';
+import { KATEGORIEN } from '../data/kategorien';
+import { STAEDTE, METROPOLREGIONEN, BUNDESLAENDER } from '../data/regionen';
+import { FESTE, FEST_KATEGORIEN, GAESTE, BUDGET, SCHON, STILE, PHASEN, WARUM } from '../data/planer';
+import { SITE, formReady } from '../data/site';
+
+const bilder = import.meta.glob<{ default: ImageMetadata }>('../assets/images/*.png', { eager: true });
+const bild = (k: string) => bilder[`../assets/images/${k}.png`].default;
+
+const anbieter = await alleAnbieter();
+const vendors = await Promise.all(anbieter.map(async (a) => ({
+  slug: a.slug,
+  name: a.data.name,
+  kat: a.data.kategorie,
+  stadt: a.data.stadt,
+  region: a.region,
+  bl: a.bundesland,
+  preis: a.limits.preise ? (a.data.preisniveau ?? null) : null,
+  paket: a.data.paket,
+  beispiel: a.data.beispielprofil,
+  img: (await getImage({ src: a.data.titelbild, width: 240, format: 'webp' })).src,
+})));
+const artikel = await Promise.all((await getCollection('magazin')).map(async (m) => ({
+  titel: m.data.titel,
+  thema: m.data.thema,
+  url: `/inspiration/${m.id}/`,
+  img: (await getImage({ src: m.data.titelbild, width: 480, format: 'webp' })).src,
+})));
+const data = {
+  vendors,
+  artikel,
+  staedte: STAEDTE,
+  regionen: METROPOLREGIONEN,
+  laender: BUNDESLAENDER,
+  kategorien: Object.fromEntries(KATEGORIEN.map((k) => [k.slug, { tr: k.tr, de: k.de }])),
+  festKat: FEST_KATEGORIEN,
+  feste: FESTE.map((f) => ({ id: f.id, tr: f.tr })),
+  gaeste: GAESTE,
+  budget: BUDGET,
+  stile: STILE.map((s) => ({ id: s.id, label: s.label, themen: s.themen })),
+  phasen: PHASEN,
+  warum: WARUM,
+};
+const orte = [...METROPOLREGIONEN, ...Object.keys(STAEDTE).sort((a, b) => a.localeCompare(b, 'de'))];
+const jahr = new Date().getFullYear();
+const monate = ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'];
+const TOTAL = 7;
+---
+<Base title="Ihr Hochzeitsplan" description="Sieben kurze Fragen, ein persönlicher Plan: Der ZARAFET Planer stellt passende Anbieter für Söz, Nişan, Kına und Düğün in Ihrer Region zusammen.">
+  <section class="pl" aria-labelledby="pl-h">
+    <div class="wrap">
+      <header class="pl-head">
+        <p class="tr muted">Düğün Planı</p>
+        <h1 id="pl-h">Ihr Hochzeitsplan</h1>
+        <p class="lead">Sieben kurze Fragen. Danach stellen wir Ihnen passende Anbieter und eine Reihenfolge zum Buchen zusammen. Es wird nichts gespeichert.</p>
+      </header>
+
+      <noscript><p class="placeholder-note">Der Planer braucht JavaScript. Alternativ finden Sie alle Anbieter unter <a href="/anbieter/">Anbieter finden</a>.</p></noscript>
+
+      <form id="planer" class="pl-form" novalidate>
+        <div class="pl-progress" aria-hidden="true"><span></span></div>
+        <p class="pl-count" aria-live="polite">Frage <span data-cur>1</span> von {TOTAL}</p>
+
+        <fieldset class="pl-step" data-step="1">
+          <legend><span class="q">Welche Feste planen Sie?</span></legend>
+          <p class="hint">Mehrere Antworten möglich.</p>
+          <div class="opts opts--img">
+            {FESTE.map((f) => (
+              <label class="opt">
+                <input type="checkbox" name="f" value={f.id} />
+                <span class="card">
+                  <span class="frame"><Image src={bild(f.bild)} alt="" width={320} densities={[1, 2]} /></span>
+                  <span class="t tr">{f.tr}</span><span class="s">{f.de}</span>
+                </span>
+              </label>
+            ))}
+          </div>
+          <p class="err" hidden data-err>Bitte wählen Sie mindestens ein Fest.</p>
+        </fieldset>
+
+        <fieldset class="pl-step" data-step="2" hidden>
+          <legend><span class="q">Wo feiern Sie?</span></legend>
+          <p class="hint">Stadt oder Region. Leer lassen für ganz Deutschland.</p>
+          <div class="field big"><label for="pl-ort" class="sr-only">Stadt oder Region</label><input id="pl-ort" name="o" list="pl-orte" autocomplete="off" placeholder="z. B. Köln oder Rhein-Ruhr" /></div>
+          <datalist id="pl-orte">{orte.map((o) => <option value={o} />)}</datalist>
+          <div class="chips">{['Berlin', 'Rhein-Ruhr', 'Köln', 'FrankfurtRheinMain', 'Stuttgart', 'München', 'Hamburg'].map((c) => <button type="button" class="chip" data-ort={c}>{c}</button>)}</div>
+        </fieldset>
+
+        <fieldset class="pl-step" data-step="3" hidden>
+          <legend><span class="q">Wann ist der große Tag?</span></legend>
+          <p class="hint">Ungefähr reicht. Sie können es auch offen lassen.</p>
+          <div class="row2">
+            <div class="field big"><label for="pl-monat">Monat</label>
+              <select id="pl-monat" name="mm"><option value="">offen</option>{monate.map((m, i) => <option value={String(i + 1).padStart(2, '0')}>{m}</option>)}</select>
+            </div>
+            <div class="field big"><label for="pl-jahr">Jahr</label>
+              <select id="pl-jahr" name="yy"><option value="">offen</option>{[0, 1, 2, 3].map((i) => <option>{jahr + i}</option>)}</select>
+            </div>
+          </div>
+        </fieldset>
+
+        <fieldset class="pl-step" data-step="4" hidden>
+          <legend><span class="q">Wie viele Gäste erwarten Sie?</span></legend>
+          <div class="opts opts--text">
+            {GAESTE.map((g) => <label class="opt"><input type="radio" name="g" value={g.id} /><span class="card"><span class="t">{g.label}</span><span class="s">{g.text}</span></span></label>)}
+          </div>
+        </fieldset>
+
+        <fieldset class="pl-step" data-step="5" hidden>
+          <legend><span class="q">Welches Budget haben Sie im Sinn?</span></legend>
+          <p class="hint">Wir zeigen Ihnen Anbieter in diesem Preisniveau und darunter.</p>
+          <div class="opts opts--text opts--5">
+            {BUDGET.map((b) => <label class="opt"><input type="radio" name="b" value={b.id} /><span class="card"><span class="t">{b.label}</span><span class="s">{b.text}</span></span></label>)}
+          </div>
+        </fieldset>
+
+        <fieldset class="pl-step" data-step="6" hidden>
+          <legend><span class="q">Was haben Sie schon?</span></legend>
+          <p class="hint">Das lassen wir in Ihrem Plan weg.</p>
+          <div class="opts opts--chips">
+            {SCHON.map((s) => <label class="opt"><input type="checkbox" name="h" value={s.id} /><span class="card"><span class="t">{s.label}</span></span></label>)}
+          </div>
+        </fieldset>
+
+        <fieldset class="pl-step" data-step="7" hidden>
+          <legend><span class="q">Welcher Stil passt zu Ihnen?</span></legend>
+          <div class="opts opts--img">
+            {STILE.map((s) => (
+              <label class="opt">
+                <input type="radio" name="s" value={s.id} />
+                <span class="card">
+                  <span class="frame"><Image src={bild(s.bild)} alt="" width={320} densities={[1, 2]} /></span>
+                  <span class="t">{s.label}</span><span class="s">{s.text}</span>
+                </span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
+
+        <div class="pl-nav">
+          <button type="button" class="pl-back" data-back hidden>Zurück</button>
+          <div data-next><ZButton client:load type="button" variant="primary">Weiter</ZButton></div>
+          <div data-finish hidden><ZButton client:load type="button" variant="primary">Plan erstellen</ZButton></div>
+        </div>
+      </form>
+
+      <div id="ergebnis" class="res" hidden tabindex="-1">
+        <div class="res-head">
+          <div>
+            <p class="tr muted">Düğün planınız hazır.</p>
+            <h2>Ihr persönlicher Plan</h2>
+          </div>
+          <button type="button" class="pl-back" data-edit>Antworten ändern</button>
+        </div>
+        <dl class="summary" data-summary></dl>
+        <div class="phasen" data-phasen></div>
+        <div class="done" data-done hidden></div>
+
+        <div class="res-bottom">
+          <section class="send" aria-labelledby="send-h">
+            <h3 id="send-h">Plan an ZARAFET senden</h3>
+            <p>Wir sehen uns Ihren Plan persönlich an und bringen Sie mit den passenden Anbietern zusammen. Kostenlos und unverbindlich.</p>
+            <form class="form" data-zform data-ready={String(formReady())} action={SITE.formEndpoint} method="POST" data-ok="Vielen Dank. Ihr Plan ist bei uns angekommen. Wir melden uns persönlich bei Ihnen.">
+              <input type="hidden" name="_subject" value="ZARAFET Hochzeitsplan: neue Anfrage" />
+              <input type="hidden" name="plan" data-plan-field />
+              <input type="text" name="_gotcha" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true" />
+              <div class="row2">
+                <div class="field"><label for="ps-name">Ihr Name *</label><input id="ps-name" name="name" required autocomplete="name" /></div>
+                <div class="field"><label for="ps-email">E-Mail *</label><input id="ps-email" name="email" type="email" required autocomplete="email" /></div>
+              </div>
+              <div class="field"><label for="ps-tel">Telefon</label><input id="ps-tel" name="telefon" type="tel" autocomplete="tel" /></div>
+              <div class="field"><label for="ps-msg">Möchten Sie noch etwas ergänzen?</label><textarea id="ps-msg" name="nachricht"></textarea></div>
+              <label class="check"><input type="checkbox" name="datenschutz" required /> <span>Ich bin einverstanden, dass ZARAFET meinen Plan und meine Angaben speichert und an passende Anbieter weitergibt. Mehr in der <a href="/datenschutz/">Datenschutzerklärung</a>. *</span></label>
+              <p class="form-status" hidden tabindex="-1" role="status"></p>
+              <div><ZButton client:visible type="submit" variant="primary">Plan senden</ZButton></div>
+            </form>
+          </section>
+          <aside class="share" aria-labelledby="share-h">
+            <h3 id="share-h">Mit der Familie teilen</h3>
+            <p>Der Link enthält Ihre Antworten, damit Partner und Familie denselben Plan sehen.</p>
+            <a class="share-btn" data-wa href="#" rel="noopener">Per WhatsApp teilen</a>
+            <button type="button" class="share-btn" data-copy>Link kopieren</button>
+            <input class="share-url" data-url readonly aria-label="Link zu Ihrem Plan" />
+            <button type="button" class="pl-back" data-restart>Neu starten</button>
+            <div class="insp" data-insp></div>
+          </aside>
+        </div>
+      </div>
+    </div>
+  </section>
+  <script type="application/json" id="planer-data" set:html={JSON.stringify(data)} />
+</Base>
+
+<script>
+  import { initForms } from '../scripts/forms';
+  initForms();
+
+  type V = { slug: string; name: string; kat: string; stadt: string; region: string | null; bl: string; preis: number | null; paket: string; beispiel: boolean; img: string };
+  const D = JSON.parse(document.getElementById('planer-data')!.textContent!);
+  const form = document.getElementById('planer') as HTMLFormElement;
+  const res = document.getElementById('ergebnis') as HTMLElement;
+  const steps = [...form.querySelectorAll<HTMLElement>('.pl-step')];
+  const TOTAL = steps.length;
+  const $ = <T extends Element = HTMLElement>(s: string, r: ParentNode = document) => r.querySelector(s) as T;
+  const esc = (s: unknown) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]!));
+  const norm = (s: string) => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/ı/g, 'i').trim();
+  let cur = 1;
+
+  // ---------- Schritte ----------
+  function go(n: number, focus = true) {
+    cur = Math.max(1, Math.min(TOTAL, n));
+    steps.forEach((s, i) => (s.hidden = i + 1 !== cur));
+    $('[data-cur]').textContent = String(cur);
+    form.style.setProperty('--p', String(cur / TOTAL));
+    $('[data-back]').hidden = cur === 1;
+    $('[data-next]').hidden = cur === TOTAL;
+    $('[data-finish]').hidden = cur !== TOTAL;
+    if (focus) steps[cur - 1].querySelector<HTMLElement>('.q')?.focus();
+  }
+  steps.forEach((s) => s.querySelector('.q')?.setAttribute('tabindex', '-1'));
+  const valid = () => {
+    if (cur !== 1) return true;
+    const ok = form.querySelectorAll('input[name="f"]:checked').length > 0;
+    $('[data-err]').hidden = ok;
+    return ok;
+  };
+  form.addEventListener('click', (e) => {
+    const t = e.target as HTMLElement;
+    if (t.closest('[data-next]') && valid()) go(cur + 1);
+    if (t.closest('[data-back]')) go(cur - 1);
+    if (t.closest('[data-finish]')) zeige(lesen(), true);
+    const chip = t.closest<HTMLElement>('[data-ort]');
+    if (chip) { ($('#pl-ort') as HTMLInputElement).value = chip.dataset.ort!; go(cur + 1); }
+  });
+  // Einzelauswahl springt nach kurzer Pause weiter
+  form.addEventListener('change', (e) => {
+    const t = e.target as HTMLInputElement;
+    if (t.type === 'radio' && cur < TOTAL) setTimeout(() => go(cur + 1), 280);
+    if (t.name === 'f') $('[data-err]').hidden = true;
+  });
+  form.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && (e.target as HTMLElement).tagName === 'INPUT') { e.preventDefault(); if (cur < TOTAL) { if (valid()) go(cur + 1); } else zeige(lesen(), true); }
+  });
+
+  // ---------- Antworten ----------
+  type A = { f: string[]; o: string; m: string; g: string; b: string; h: string[]; s: string };
+  function lesen(): A {
+    const fd = new FormData(form);
+    const mm = String(fd.get('mm') || ''), yy = String(fd.get('yy') || '');
+    return { f: fd.getAll('f').map(String), o: String(fd.get('o') || '').trim(), m: yy ? (mm ? `${yy}-${mm}` : yy) : (mm ? `-${mm}` : ''), g: String(fd.get('g') || ''), b: String(fd.get('b') || ''), h: fd.getAll('h').map(String), s: String(fd.get('s') || '') };
+  }
+  function setzen(a: A) {
+    form.querySelectorAll<HTMLInputElement>('input[type=checkbox],input[type=radio]').forEach((i) => {
+      i.checked = (i.name === 'f' && a.f.includes(i.value)) || (i.name === 'h' && a.h.includes(i.value)) || (i.name === 'g' && a.g === i.value) || (i.name === 'b' && a.b === i.value && !!a.b) || (i.name === 's' && a.s === i.value);
+    });
+    ($('#pl-ort') as HTMLInputElement).value = a.o;
+    const [yy, mm] = a.m.split('-');
+    ($('#pl-jahr') as HTMLSelectElement).value = yy || '';
+    ($('#pl-monat') as HTMLSelectElement).value = mm || '';
+  }
+  const toQuery = (a: A) => new URLSearchParams(Object.entries({ f: a.f.join(','), o: a.o, m: a.m, g: a.g, b: a.b, h: a.h.join(','), s: a.s }).filter(([, v]) => v)).toString();
+  const fromQuery = (q: URLSearchParams): A => ({ f: (q.get('f') || '').split(',').filter(Boolean), o: q.get('o') || '', m: q.get('m') || '', g: q.get('g') || '', b: q.get('b') || '', h: (q.get('h') || '').split(',').filter(Boolean), s: q.get('s') || '' });
+
+  // ---------- Passende Anbieter ----------
+  function ziel(o: string) {
+    if (!o) return null;
+    const n = norm(o);
+    const stadt = Object.keys(D.staedte).find((k) => norm(k) === n);
+    if (stadt) return { stadt, region: D.staedte[stadt][1] as string | null, bl: D.staedte[stadt][0] as string };
+    const region = (D.regionen as string[]).find((r) => norm(r) === n);
+    if (region) return { stadt: null, region, bl: null };
+    const bl = (D.laender as string[]).find((r) => norm(r) === n);
+    if (bl) return { stadt: null, region: null, bl };
+    return { stadt: o, region: null, bl: null, frei: true };
+  }
+  const RANG: Record<string, number> = { elite: 0, premium: 1, basic: 2 };
+  function passend(kat: string, a: A): V[] {
+    const z = ziel(a.o);
+    const score = (v: V) => {
+      if (!z) return 1;
+      if (z.stadt && norm(v.stadt).includes(norm(z.stadt))) return 3;
+      if (z.region && v.region === z.region) return 2;
+      if (z.bl && v.bl === z.bl) return 1;
+      return 0;
+    };
+    const b = Number(a.b) || 0;
+    return (D.vendors as V[])
+      .filter((v) => v.kat === kat && score(v) > 0 && (!b || v.preis === null || v.preis <= b))
+      .sort((x, y) => RANG[x.paket] - RANG[y.paket] || score(y) - score(x) || x.name.localeCompare(y.name, 'de'))
+      .slice(0, 3);
+  }
+
+  // ---------- Ergebnis ----------
+  const label = (list: { id: string; label?: string; text?: string }[], id: string) => list.find((x) => x.id === id);
+  function datumText(m: string) {
+    if (!m) return 'offen';
+    const [y, mm] = m.split('-');
+    const name = mm ? new Date(2000, Number(mm) - 1, 1).toLocaleString('de-DE', { month: 'long' }) : '';
+    return [name, y].filter(Boolean).join(' ') || 'offen';
+  }
+  function zeige(a: A, push: boolean) {
+    const kats = [...new Set(a.f.flatMap((f) => D.festKat[f] || []))];
+    const offen = kats.filter((k) => !a.h.includes(k));
+    const erledigt = kats.filter((k) => a.h.includes(k));
+    const feste = a.f.map((f) => D.feste.find((x: { id: string }) => x.id === f)?.tr).join(' · ');
+    const g = label(D.gaeste, a.g), b = label(D.budget, a.b), s = label(D.stile, a.s);
+    const rows: [string, string][] = [['Feste', feste], ['Ort', a.o || 'Ganz Deutschland'], ['Wann', datumText(a.m)], ['Gäste', g?.label ?? 'offen'], ['Budget', a.b ? `${b?.label} · ${b?.text}` : 'keine Angabe'], ['Stil', s?.label ?? 'offen']];
+    $('[data-summary]').innerHTML = rows.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('');
+
+    const ortQ = a.o ? `&ort=${encodeURIComponent(a.o)}` : '';
+    const planText: string[] = [];
+    $('[data-phasen]').innerHTML = D.phasen.map((p: { titel: string; tr: string; kategorien: string[] }) => {
+      const ks = p.kategorien.filter((k) => offen.includes(k));
+      if (!ks.length) return '';
+      return `<section class="phase"><header><p class="tr">${esc(p.tr)}</p><h3>${esc(p.titel)}</h3></header><div class="phase-list">${ks.map((k) => {
+        const kat = D.kategorien[k];
+        const list = passend(k, a);
+        planText.push(`${kat.tr}: ${list.length ? list.map((v) => v.name).join(', ') : 'noch keine Vorschläge'}`);
+        return `<article class="kat"><div class="kat-info"><h4><span class="tr">${esc(kat.tr)}</span> <span>${esc(kat.de)}</span></h4><p>${esc(D.warum[k] || '')}</p><a href="/anbieter/?kategorie=${k}${ortQ}">Alle ansehen</a></div><div class="kat-vendors">${
+          list.length
+            ? list.map((v) => `<a class="mini" href="/anbieter/${esc(v.slug)}/"><img src="${esc(v.img)}" alt="" loading="lazy" width="96" height="120"><span><span class="mini-n">${esc(v.name)}</span><span class="mini-o">${esc(v.stadt)}</span>${v.paket === 'elite' ? '<span class="badge badge--elite">Empfohlen</span>' : ''}${v.beispiel ? '<span class="badge badge--beispiel">Beispielprofil</span>' : ''}</span></a>`).join('')
+            : `<p class="none">Hier suchen wir gerade die besten Partner${a.o ? ' in Ihrer Region' : ''}. Senden Sie uns Ihren Plan, wir helfen persönlich.</p>`
+        }</div></article>`;
+      }).join('')}</div></section>`;
+    }).join('') || '<p class="none">Sie haben schon alles. Herzlichen Glückwunsch!</p>';
+
+    const done = $('[data-done]');
+    done.hidden = !erledigt.length;
+    done.innerHTML = erledigt.length ? `<h3>Schon erledigt</h3><ul>${erledigt.map((k) => `<li>${esc(D.kategorien[k].tr)}</li>`).join('')}</ul>` : '';
+
+    const themen: string[] = (D.stile.find((x: { id: string }) => x.id === a.s)?.themen) ?? [];
+    const insp = (D.artikel as { titel: string; thema: string; url: string; img: string }[]).sort((x, y) => Number(themen.includes(y.thema)) - Number(themen.includes(x.thema))).slice(0, 2);
+    $('[data-insp]').innerHTML = `<h3>Inspiration für Sie</h3>${insp.map((i) => `<a href="${esc(i.url)}"><img src="${esc(i.img)}" alt="" loading="lazy"><span>${esc(i.titel)}</span></a>`).join('')}`;
+
+    const q = toQuery(a);
+    const url = `${location.origin}/planer/?${q}`;
+    ($('[data-url]') as HTMLInputElement).value = url;
+    ($('[data-wa]') as HTMLAnchorElement).href = `https://wa.me/?text=${encodeURIComponent('Unser Hochzeitsplan auf ZARAFET: ' + url)}`;
+    ($('[data-plan-field]') as HTMLInputElement).value = [...rows.map(([k, v]) => `${k}: ${v}`), a.h.length ? `Schon vorhanden: ${erledigt.map((k) => D.kategorien[k].tr).join(', ')}` : '', '', ...planText, '', url].filter((x) => x !== undefined).join('\n');
+
+    if (push) history.pushState(null, '', `?${q}`);
+    form.hidden = true;
+    res.hidden = false;
+    res.focus();
+    window.scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  }
+
+  function bearbeiten(start = 1) { res.hidden = true; form.hidden = false; go(start); }
+  document.addEventListener('click', (e) => {
+    const t = e.target as HTMLElement;
+    if (t.closest('[data-edit]')) bearbeiten(1);
+    if (t.closest('[data-restart]')) { form.reset(); history.pushState(null, '', location.pathname); bearbeiten(1); }
+    if (t.closest('[data-copy]')) {
+      const inp = $('[data-url]') as HTMLInputElement;
+      navigator.clipboard?.writeText(inp.value).then(() => { (t.closest('[data-copy]') as HTMLElement).textContent = 'Link kopiert'; }, () => inp.select());
+    }
+  });
+
+  // Geteilter Link: Antworten übernehmen und direkt den Plan zeigen
+  const start = () => {
+    const q = new URLSearchParams(location.search);
+    if (q.get('f')) { const a = fromQuery(q); setzen(a); zeige(a, false); }
+    else { res.hidden = true; form.hidden = false; go(1, false); }
+  };
+  window.addEventListener('popstate', start);
+  start();
+</script>
+
+<style is:global>
+  .pl { padding: calc(env(safe-area-inset-top, 0px) + 140px) 0 clamp(64px, 9vw, 120px); min-height: 100svh; }
+  .pl .pl-head { max-width: 760px; margin-bottom: clamp(32px, 4vw, 56px); }
+  .pl .pl-head .lead { margin-top: 18px; }
+  .pl .pl-form { --p: .1428; max-width: 1040px; }
+  .pl .pl-progress { height: 1px; background: var(--champagner); position: relative; }
+  .pl .pl-progress span { position: absolute; inset: 0 auto 0 0; width: calc(var(--p) * 100%); background: var(--gold); height: 2px; top: -.5px; transition: width .5s var(--ease); }
+  .pl .pl-count { font-size: 14px; font-weight: 500; letter-spacing: .08em; color: var(--bronze); margin: 14px 0 28px; }
+  .pl .pl-step { border: 0; padding: 0; margin: 0; min-width: 0; }
+  .pl .pl-step:not([hidden]) { animation: rise .5s var(--ease) both; }
+  .pl .pl-step legend { padding: 0; }
+  .pl .q { display: block; font: 500 clamp(34px, 4.4vw, 58px)/1.06 var(--serif); letter-spacing: -.01em; outline: none; }
+  .pl .hint { margin: 12px 0 0; color: var(--bronze); }
+  .pl .opts { display: grid; gap: 14px; margin-top: 32px; }
+  .pl .opts--img { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .pl .opts--text { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .pl .opts--5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .pl .opts--chips { display: flex; flex-wrap: wrap; gap: 10px; }
+  .pl .opt { position: relative; cursor: pointer; }
+  .pl .opt input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+  .pl .card { display: grid; gap: 4px; height: 100%; padding: 12px; background: var(--white-soft); box-shadow: inset 0 0 0 1px var(--champagner); transition: box-shadow .25s var(--ease), background .25s; position: relative; }
+  .pl .card .frame { aspect-ratio: 4 / 5; margin-bottom: 10px; }
+  .pl .card .t { font: 500 clamp(24px, 2.2vw, 30px)/1.1 var(--serif); }
+  .pl .card .s { font-size: 14px; color: var(--bronze); }
+  .pl .opts--text .card { padding: 22px 20px; min-height: 120px; align-content: end; }
+  .pl .opts--text .card .t { font-size: clamp(30px, 3vw, 40px); }
+  .pl .opts--chips .card { padding: 14px 20px; min-height: 48px; align-content: center; }
+  .pl .opts--chips .card .t { font: 500 16px var(--sans); }
+  .pl .card::after { content: ''; position: absolute; top: 12px; right: 12px; width: 22px; height: 22px; border-radius: 50%; box-shadow: inset 0 0 0 1px var(--karamell); background: var(--white-soft); }
+  .pl .opts--chips .card::after { display: none; }
+  .pl .opt:hover .card { box-shadow: inset 0 0 0 1px var(--espresso); }
+  .pl .opt input:focus-visible + .card { outline: 2px solid var(--bronze); outline-offset: 3px; }
+  .pl .opt input:checked + .card { box-shadow: inset 0 0 0 2px var(--espresso); }
+  .pl .opt input:checked + .card::after { background: var(--espresso) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 22'%3E%3Cpath d='M6.5 11.5l3 3 6-6.5' fill='none' stroke='%23F2E3D4' stroke-width='1.6'/%3E%3C/svg%3E"); box-shadow: none; }
+  .pl .opts--chips .opt input:checked + .card { background: var(--espresso); color: var(--bg); }
+  .pl .field.big { margin-top: 28px; }
+  .pl .field.big input, .pl .field.big select { font: 500 clamp(24px, 2.6vw, 32px)/1.3 var(--serif); padding: 10px 0; }
+  .pl .pl-step .row2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px; max-width: 640px; }
+  .pl .pl-step[data-step='2'] .field.big { max-width: 640px; }
+  .pl .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 22px; }
+  .pl .chip { background: none; border: 0; box-shadow: inset 0 0 0 1px var(--champagner); padding: 10px 16px; min-height: 44px; font: 400 15px var(--sans); color: var(--espresso); cursor: pointer; }
+  .pl .chip:hover { box-shadow: inset 0 0 0 1px var(--espresso); }
+  .pl .err { color: #8A2B22; margin-top: 16px; font-weight: 500; }
+  .pl .pl-nav { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-top: 40px; padding-top: 24px; border-top: 1px solid var(--champagner); }
+  .pl .pl-nav [data-next], .pl .pl-nav [data-finish] { margin-left: auto; }
+  .pl .pl-back { background: none; border: 0; padding: 10px 0; min-height: 44px; font: 500 14px var(--sans); letter-spacing: .12em; text-transform: uppercase; color: var(--espresso); cursor: pointer; border-bottom: 1px solid var(--gold); }
+
+  .pl .res { outline: none; }
+  .pl .res-head { display: flex; justify-content: space-between; align-items: end; gap: 24px; flex-wrap: wrap; padding-bottom: 24px; border-bottom: 1px solid var(--champagner); }
+  .pl .res-head .tr { margin: 0 0 6px; }
+  .pl .summary { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 16px; margin: 24px 0 clamp(40px, 5vw, 64px); }
+  .pl .summary dt { font-size: 13px; font-weight: 500; letter-spacing: .08em; color: var(--bronze); }
+  .pl .summary dd { margin: 4px 0 0; font: 500 20px/1.25 var(--serif); }
+  .pl .phasen { display: grid; gap: clamp(40px, 5vw, 64px); }
+  .pl .phase { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 32px; }
+  .pl .phase header { border-top: 2px solid var(--gold); padding-top: 14px; }
+  .pl .phase header .tr { margin: 0; color: var(--bronze); }
+  .pl .phase h3 { font-size: clamp(30px, 3vw, 40px); }
+  .pl .phase-list { display: grid; gap: 0; }
+  .pl .kat { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.4fr); gap: 28px; padding: 22px 0; border-top: 1px solid var(--champagner); }
+  .pl .kat:first-child { border-top: 0; padding-top: 0; }
+  .pl .kat h4 { margin: 0; font: 500 26px/1.15 var(--serif); }
+  .pl .kat h4 span:last-child { display: block; font: 400 14px var(--sans); color: var(--bronze); margin-top: 2px; }
+  .pl .kat p { font-size: 15px; margin: 10px 0; }
+  .pl .kat-info a { font-size: 14px; font-weight: 500; }
+  .pl .kat-vendors { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; align-content: start; }
+  .pl .mini { display: grid; gap: 8px; text-decoration: none; }
+  .pl .mini img { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; background: var(--champagner); }
+  .pl .mini > span { display: grid; gap: 4px; justify-items: start; }
+  .pl .mini-n { font: 500 19px/1.15 var(--serif); }
+  .pl .mini-o { font-size: 13px; color: var(--bronze); }
+  .pl .mini .badge { font-size: 10px; padding: 5px 7px; }
+  .pl .none { grid-column: 1 / -1; margin: 0; padding: 18px 20px; background: var(--ivory); font-size: 15px; border-left: 2px solid var(--gold); }
+  .pl .done { margin-top: 40px; }
+  .pl .done h3 { font-size: 24px; margin-bottom: 10px; }
+  .pl .done ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+  .pl .done li { padding: 8px 14px; background: var(--ivory); font-size: 15px; }
+  .pl .done li::before { content: '✓ '; color: var(--bronze); }
+  .pl .res-bottom { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: clamp(32px, 5vw, 72px); margin-top: clamp(56px, 7vw, 96px); padding-top: clamp(40px, 5vw, 64px); border-top: 1px solid var(--champagner); }
+  .pl .send { padding: clamp(24px, 3vw, 40px); background: var(--white-soft); box-shadow: inset 0 0 0 1px var(--gold); }
+  .pl .send h3, .pl .share h3 { margin-bottom: 10px; }
+  .pl .send .form { margin-top: 24px; }
+  .pl .share { display: grid; gap: 12px; align-content: start; }
+  .pl .share p { margin: 0 0 6px; }
+  .pl .share-btn { display: grid; place-items: center; min-height: 50px; background: none; border: 0; box-shadow: inset 0 0 0 1px var(--espresso); font: 500 14px var(--sans); letter-spacing: .12em; text-transform: uppercase; color: var(--espresso); text-decoration: none; cursor: pointer; }
+  .pl .share-url { width: 100%; font: 400 13px var(--sans); color: var(--bronze); background: transparent; border: 0; border-bottom: 1px solid var(--champagner); padding: 8px 0; }
+  .pl .share .pl-back { justify-self: start; }
+  .pl .insp { display: grid; gap: 14px; margin-top: 24px; }
+  .pl .insp h3 { font-size: 24px; }
+  .pl .insp a { display: grid; grid-template-columns: 88px minmax(0, 1fr); gap: 14px; align-items: center; text-decoration: none; font: 500 19px/1.2 var(--serif); }
+  .pl .insp img { aspect-ratio: 1; object-fit: cover; width: 88px; }
+
+  @media (max-width: 1000px) {
+    .pl .opts--5 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .pl .summary { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .pl .phase { grid-template-columns: minmax(0, 1fr); gap: 18px; }
+    .pl .res-bottom { grid-template-columns: minmax(0, 1fr); }
+  }
+  @media (max-width: 760px) {
+    .pl { padding-top: calc(env(safe-area-inset-top, 0px) + 110px); }
+    .pl .opts--img, .pl .opts--text { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .pl .opts--5 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .pl .opts--5 .opt:last-child { grid-column: 1 / -1; }
+    .pl .opts--text .card { min-height: 96px; }
+    .pl .card .frame { aspect-ratio: 1; }
+    .pl .kat { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+    .pl .summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .pl .pl-step .row2 { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; }
+    .pl .pl-nav { position: sticky; bottom: 0; background: var(--bg); padding-bottom: calc(14px + env(safe-area-inset-bottom, 0px)); z-index: 5; }
+  }
+  @media (max-width: 420px) { .pl .kat-vendors { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+</style>

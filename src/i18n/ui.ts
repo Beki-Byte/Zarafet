@@ -6,6 +6,7 @@ export const DEFAULT_LANG: Lang = 'de';
 export const UI = {
   de: {
     'nav.anbieter': 'Anbieter finden',
+    'nav.planer': 'Hochzeitsplaner',
     'nav.inspiration': 'Inspiration',
     'nav.fuerAnbieter': 'Für Anbieter',
     'nav.ueber': 'Über uns',

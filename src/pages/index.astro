@@ -38,6 +38,7 @@ const jsonLd = {
         <Image src={logo} alt="ZARAFET, The Art of Turkish Weddings" width={420} densities={[1, 2]} loading="eager" class="hero-logo rise" />
         <h1 class="rise rise-2">Her şey hayalinizdeki düğün için.</h1>
         <p class="lead rise rise-3">Für die Hochzeit, von der Sie träumen. Die besten Anbieter für türkische Hochzeiten in ganz Deutschland, von Söz und Nişan über Kına bis zum Düğün.</p>
+        <div class="hero-cta rise rise-3"><ZButton client:load href="/planer/" variant="primary">Ihren Hochzeitsplan erstellen</ZButton><span class="small muted">7 Fragen, 2 Minuten</span></div>
       </div>
       <div class="hero-collage" aria-hidden="true">
         <div class="frame c1"><Image src={saal} alt="" widths={[480, 720, 952]} sizes="(max-width: 900px) 60vw, 34vw" loading="eager" fetchpriority="high" /></div>
@@ -173,4 +174,5 @@ const jsonLd = {
     .regions { columns: 1; }
     .c3 { margin-top: -28px; }
   }
+  .hero-cta { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; margin-top: 8px; }
 </style>
