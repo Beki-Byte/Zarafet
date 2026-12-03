@@ -11,9 +11,8 @@ interface Props {
   ogImage?: string;
   jsonLd?: Record<string, unknown>;
   lang?: string;
-  page?: string;
 }
-const { title, description, noindex = false, ogImage = '/og.jpg', jsonLd, lang = 'de', page } = Astro.props;
+const { title, description, noindex = false, ogImage = '/og.jpg', jsonLd, lang = 'de' } = Astro.props;
 const fullTitle = title === SITE.name ? `${SITE.name} · ${SITE.claim}` : `${title} · ${SITE.name}`;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const og = new URL(ogImage, Astro.site);
@@ -41,26 +40,14 @@ const og = new URL(ogImage, Astro.site);
     <meta property="og:locale" content="de_DE" />
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="sitemap" href="/sitemap-index.xml" />
-    {page === 'home' && (
-      <script is:inline>
-        // Startseite: bis der Preloader steht, eine ruhige Espresso-Fläche zeigen (kein Aufblitzen)
-        if (!matchMedia('(prefers-reduced-motion: reduce)').matches && !/tier=low/.test(location.search)) {
-          document.documentElement.classList.add('fx-preload');
-          setTimeout(function () { document.documentElement.classList.remove('fx-preload'); }, 5000);
-        }
-      </script>
-    )}
     {jsonLd && <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
   </head>
-  <body data-page={page}>
+  <body>
     <a class="skip" href="#main">Zum Inhalt springen</a>
     <Header />
     <main id="main">
       <slot />
     </main>
     <Footer />
-    <script>
-      import '../scripts/motion';
-    </script>
   </body>
 </html>

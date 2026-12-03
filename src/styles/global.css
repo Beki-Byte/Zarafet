@@ -2,7 +2,6 @@
 @import '@fontsource-variable/cormorant-garamond/wght.css';
 @import '@fontsource-variable/cormorant-garamond/wght-italic.css';
 @import '@fontsource-variable/jost/wght.css';
-@import '../fx/fx.css';
 
 :root {
   color-scheme: light;
@@ -143,15 +142,3 @@ a:hover .frame img, .frame:hover img { transform: scale(1.035); }
   .rise-3 { animation-delay: .24s; }
   @keyframes rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
 }
-
-/* Bewegung (src/fx, Regie in src/scripts/motion.ts und home.ts): Anpassung an die ZARAFET-Farben */
-:root { --page-bg: var(--bg); --page-fg: var(--espresso); --accent: var(--gold); }
-html.fx-preload body::after { content: ''; position: fixed; inset: 0; z-index: 9998; background: var(--espresso); }
-.fx-preloader__count { font-family: var(--serif); font-weight: 300; }
-.fx-preloader__word { font-family: var(--sans); font-weight: 500; }
-.fx-cursor-dot, .fx-cursor-ring { mix-blend-mode: normal; }
-.fx-cursor-dot { background: var(--gold); }
-.fx-cursor-ring { border-color: var(--gold); }
-.fx-cursor-ring[data-state='label'] { background: var(--espresso); }
-.fx-cursor-label { font: 500 11px/1 var(--sans); color: var(--bg); }
-.fx-img img { transition: none; }
