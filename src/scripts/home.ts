@@ -32,17 +32,30 @@ if (moving) {
     };
     labels.forEach((l, k) => l.classList.toggle('is-on', k === 0));
     // nur wechseln, wenn der Hero sichtbar ist
+    // Anhalten-Knopf (WCAG 2.2.2): stoppt Wechsel und Bildbewegung
     let timer = 0;
+    let paused = false;
+    let inView = true;
     const loop = () => { timer = window.setTimeout(() => { show((i + 1) % slides.length); loop(); }, 6500); };
+    const sync = () => { window.clearTimeout(timer); if (inView && !paused) loop(); };
+    const btn = document.querySelector<HTMLButtonElement>('[data-pause]');
+    btn?.addEventListener('click', () => {
+      paused = !paused;
+      btn.setAttribute('aria-pressed', String(paused));
+      btn.setAttribute('aria-label', paused ? 'Bildwechsel fortsetzen' : 'Bildwechsel anhalten');
+      slides.forEach((s) => gsap.getTweensOf([s, s.querySelector('img')]).forEach((t) => (paused ? t.pause() : t.resume())));
+      sync();
+    });
     ScrollTrigger.create({
       trigger: '.hero', start: 'top bottom', end: 'bottom top',
-      onToggle: (s) => { window.clearTimeout(timer); if (s.isActive) loop(); },
+      onToggle: (s) => { inView = s.isActive; sync(); },
     });
   }
 
   // 2 · Goldener Faden durch die Feste
   const steps = document.querySelector<HTMLElement>('.journey .steps');
-  if (steps) {
+  // nur auf breiten Bildschirmen: mobil wird quer gewischt, dort gibt es keinen Faden
+  if (steps && window.matchMedia('(min-width: 961px)').matches) {
     const nums = gsap.utils.toArray<HTMLElement>('.journey .num');
     gsap.fromTo('.journey .steps-line', { scaleX: 0 }, {
       scaleX: 1, ease: 'none',

@@ -40,20 +40,20 @@ const jsonLd = {
         <Image src={logo} alt="ZARAFET, The Art of Turkish Weddings" width={420} densities={[1, 2]} loading="eager" class="hero-logo rise" />
         <h1 class="rise rise-2">Her şey hayalinizdeki düğün için.</h1>
         <p class="lead rise rise-3">Für die Hochzeit, von der Sie träumen. Die besten Anbieter für türkische Hochzeiten in ganz Deutschland, von Söz und Nişan über Kına bis zum Düğün.</p>
-        <div class="hero-cta rise rise-3"><ZButton client:load href="/planer/" variant="primary">Ihren Hochzeitsplan erstellen</ZButton><span class="small muted">7 Fragen, 2 Minuten</span></div>
+        <div class="hero-cta"><ZButton client:load href="/planer/" variant="primary">Ihren Hochzeitsplan erstellen</ZButton><span class="small muted">7 Fragen, 2 Minuten</span></div>
       </div>
-      <div class="hero-collage" aria-hidden="true">
+      <div class="hero-collage">
         <div class="frame c1">
           <div class="slide" data-slide><Image src={saal} alt="" widths={[480, 720, 952]} sizes="(max-width: 900px) 60vw, 34vw" loading="eager" fetchpriority="high" /></div>
           <div class="slide" data-slide><Image src={ringe} alt="" widths={[480, 720]} sizes="(max-width: 900px) 60vw, 34vw" /></div>
           <div class="slide" data-slide><Image src={mokka} alt="" widths={[480, 720]} sizes="(max-width: 900px) 60vw, 34vw" /></div>
-          <p class="hero-fest"><span data-label>Düğün</span><span data-label>Nişan</span><span data-label>Söz</span></p>
+          <div class="hero-fest"><span class="hero-fest-l" aria-hidden="true"><span data-label>Düğün</span><span data-label>Nişan</span><span data-label>Söz</span></span><button type="button" class="hero-pause" data-pause aria-pressed="false" aria-label="Bildwechsel anhalten"><span aria-hidden="true"></span></button></div>
         </div>
         <div class="frame c2"><Image src={kina} alt="" widths={[300, 600]} sizes="(max-width: 900px) 38vw, 18vw" loading="eager" /></div>
         <div class="frame c3"><Image src={kleid} alt="" widths={[300, 600]} sizes="(max-width: 900px) 38vw, 16vw" loading="eager" /></div>
       </div>
     </div>
-    <div class="wrap hero-search rise rise-3">
+    <div class="wrap hero-search">
       <SearchForm />
     </div>
   </section>
@@ -153,9 +153,13 @@ const jsonLd = {
   .c1 .slide { position: absolute; inset: 0; }
   .c1 .slide :global(img) { height: 100%; }
   .c1 .slide + .slide { opacity: 0; }
-  .hero-fest { display: none; position: absolute; z-index: 3; left: 14px; bottom: 14px; margin: 0; padding: 8px 14px; gap: 14px; background: rgba(242, 227, 212, .92); font: italic 500 17px/1 var(--serif); }
-  .hero-fest span { color: var(--karamell); transition: color 1.2s var(--ease); }
-  .hero-fest span.is-on { color: var(--espresso); }
+  .hero-fest { display: none; position: absolute; z-index: 3; left: 14px; bottom: 14px; margin: 0; padding: 4px 6px 4px 14px; gap: 10px; align-items: center; background: rgba(242, 227, 212, .92); font: italic 500 17px/1 var(--serif); }
+  .hero-fest-l { display: flex; gap: 14px; }
+  .hero-fest [data-label] { color: var(--bronze); transition: color 1.2s var(--ease); }
+  .hero-fest [data-label].is-on { color: var(--espresso); text-decoration: underline; text-decoration-color: var(--gold); text-underline-offset: 5px; text-decoration-thickness: 1px; }
+  .hero-pause { width: 30px; height: 30px; display: grid; place-items: center; border: 0; border-left: 1px solid rgba(110, 70, 40, .25); background: none; cursor: pointer; padding: 0 0 0 6px; color: var(--espresso); }
+  .hero-pause span { width: 8px; height: 10px; border-left: 2px solid currentColor; border-right: 2px solid currentColor; }
+  .hero-pause[aria-pressed='true'] span { width: 0; height: 0; border-style: solid; border-width: 5px 0 5px 9px; border-color: transparent transparent transparent currentColor; }
   :global(html[data-tier='high']) .hero-fest, :global(html[data-tier='mid']) .hero-fest { display: flex; }
   .c2 { aspect-ratio: 1; }
   .c3 { aspect-ratio: 314 / 340; margin-top: -48px; margin-right: 10%; box-shadow: 0 0 0 10px var(--bg); }

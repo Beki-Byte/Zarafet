@@ -54,7 +54,7 @@ export function revealText(targets, { by = 'words', delay = 0, stagger, immediat
   $$(targets).forEach((el) => {
     const units = split(el, by);
     const tween = gsap.fromTo(units,
-      { yPercent: 115, rotate: by === 'chars' ? 0 : 3 },
+      { yPercent: 115, rotate: 0 },
       { yPercent: 0, rotate: 0, duration: motion.dur * (by === 'chars' ? 0.9 : 1.05), ease: 'power4.out',
         stagger: stagger ?? (by === 'chars' ? 0.022 : motion.stagger), delay, paused: !immediate });
     if (!immediate) ScrollTrigger.create({ trigger: el, start, once: true, onEnter: () => tween.play() });

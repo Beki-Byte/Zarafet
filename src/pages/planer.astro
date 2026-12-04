@@ -66,7 +66,7 @@ const TOTAL = 7;
         <div class="pl-progress" aria-hidden="true"><span></span></div>
         <p class="pl-count" aria-live="polite">Frage <span data-cur>1</span> von {TOTAL}</p>
 
-        <fieldset class="pl-step" data-step="1">
+        <fieldset class="pl-step" data-step="1" aria-describedby="pl-err1">
           <legend><span class="q">Welche Feste planen Sie?</span></legend>
           <p class="hint">Mehrere Antworten möglich.</p>
           <div class="opts opts--img">
@@ -80,7 +80,7 @@ const TOTAL = 7;
               </label>
             ))}
           </div>
-          <p class="err" hidden data-err>Bitte wählen Sie mindestens ein Fest.</p>
+          <p class="err" id="pl-err1" role="alert" hidden data-err>Bitte wählen Sie mindestens ein Fest.</p>
         </fieldset>
 
         <fieldset class="pl-step" data-step="2" hidden>
@@ -227,6 +227,7 @@ const TOTAL = 7;
     if (cur !== 1) return true;
     const ok = form.querySelectorAll('input[name="f"]:checked').length > 0;
     $('[data-err]').hidden = ok;
+    if (!ok) form.querySelector<HTMLInputElement>('input[name="f"]')?.focus();
     return ok;
   };
   form.addEventListener('click', (e) => {
@@ -238,9 +239,14 @@ const TOTAL = 7;
     if (chip) { ($('#pl-ort') as HTMLInputElement).value = chip.dataset.ort!; go(cur + 1); }
   });
   // Einzelauswahl springt nach kurzer Pause weiter
+  // nur bei Klick/Tipp, nicht bei Pfeiltasten (WCAG 3.2.2)
+  let zeiger = false;
+  form.addEventListener('pointerdown', () => { zeiger = true; });
+  form.addEventListener('keydown', () => { zeiger = false; }, true);
   form.addEventListener('change', (e) => {
     const t = e.target as HTMLInputElement;
-    if (t.type === 'radio' && cur < TOTAL) setTimeout(() => go(cur + 1), 280);
+    if (t.type === 'radio' && cur < TOTAL && zeiger) setTimeout(() => go(cur + 1), 280);
+    zeiger = false;
     if (t.name === 'f') $('[data-err]').hidden = true;
   });
   form.addEventListener('keydown', (e) => {

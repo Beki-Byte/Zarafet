@@ -116,8 +116,8 @@ a:hover .frame img, .frame:hover img { transform: scale(1.035); }
 }
 .field select { background-image: linear-gradient(45deg, transparent 50%, var(--espresso) 50%), linear-gradient(135deg, var(--espresso) 50%, transparent 50%); background-position: calc(100% - 12px) 55%, calc(100% - 7px) 55%; background-size: 5px 5px; background-repeat: no-repeat; padding-right: 28px; }
 .field textarea { min-height: 120px; resize: vertical; border: 1px solid var(--espresso); padding: 12px; }
-.field input:focus, .field select:focus, .field textarea:focus { outline: none; border-color: var(--gold); box-shadow: 0 1px 0 0 var(--gold); }
-.field input::placeholder, .field textarea::placeholder { color: #9a7a5e; }
+.field input:focus, .field select:focus, .field textarea:focus { outline: none; border-color: var(--bronze); box-shadow: 0 2px 0 0 var(--bronze); }
+.field input::placeholder, .field textarea::placeholder { color: var(--bronze); }
 .check { display: flex; gap: 12px; align-items: flex-start; font-size: 14.5px; line-height: 1.5; }
 .check input { width: 20px; height: 20px; margin: 2px 0 0; accent-color: var(--espresso); flex: none; }
 .hp { position: absolute; left: -9999px; }

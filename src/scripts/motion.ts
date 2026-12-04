@@ -17,14 +17,15 @@ if (moving) {
     revealText(h1, { immediate: true, delay: 0.25, stagger: 0.07 });
     gsap.set(h1, { opacity: 1 });
   }
-  gsap.fromTo('main .rise:not(h1)', { opacity: 0, y: 22 }, { opacity: 1, y: 0, duration: 1.8, stagger: 0.14, delay: 0.45, clearProps: 'transform' });
+  gsap.fromTo('main .rise:not(h1)', { opacity: 0, y: 22 }, { opacity: 1, y: 0, duration: 1.1, stagger: 0.1, delay: 0.2, clearProps: 'transform' });
 
   // Überschriften der Abschnitte beim Hineinscrollen
   revealText('main h2:not([data-no-reveal])', { start: 'top 88%' });
 
   // Bilder öffnen sich langsam von unten, das Foto setzt sich dabei leicht
   gsap.utils.toArray<HTMLElement>('main .frame').forEach((fr) => {
-    if (fr.closest('.hero, .pl, [data-no-reveal]')) return;
+    if (fr.closest('.hero, .pl, [data-results], [data-no-reveal]')) return; // Filterlisten nie verdecken
+    if (fr.getBoundingClientRect().top < window.innerHeight) return; // was beim Laden schon zu sehen ist, steht sofort da
     const img = fr.querySelector('img');
     gsap.set(fr, { clipPath: 'inset(100% 0% 0% 0%)' });
     ScrollTrigger.create({

@@ -59,4 +59,17 @@ GSAP 3.13 + ScrollTrigger lokal gebündelt (`src/fx/`, `src/scripts/motion.ts`, 
 Geräte-Stufen über `src/fx/quality.js` (`?tier=low` zum Testen).
 
 ## Review
-(siehe unten, wird nach jeder Prüfer-Runde ergänzt)
+**Runde 1**
+- Finish-Gate: HOLD → behoben: Filterlisten wurden durch Bild-Einblendung verdeckt (Ergebnislisten jetzt ohne Effekt);
+  Glas-Navigation zeigte Text durchscheinend (jetzt fast deckend, kaum Verzerrung); Suche und Button im Hero stehen sofort da;
+  goldener Faden nur am Desktop (mobil wird gewischt); keine Wortdrehung mehr.
+- Barrierefreiheit: Nacharbeit → behoben: Anhalten-Knopf für den Bildwechsel (2.2.2), Planer springt bei Pfeiltasten
+  nicht mehr weiter (3.2.2), Fehlermeldung im Planer als `role="alert"` und verknüpft (3.3.1), Kontraste
+  (Fest-Beschriftung, Untertitel, Platzhalter, Fokus der Formularfelder).
+- Persona Elif: Bewegung ließ beim Laden Lücken → behoben (sichtbare Bilder sofort, Kopf schneller).
+  Offen und mit der Kundin zu klären (Inhalt, nicht Bewegung): „Empfohlen“/„Gründungspartner“ auf Beispielprofilen,
+  fehlende E-Mail-Adresse in Fehlermeldung und Footer, Wortlaut Planer-Frage 6, Mehrfachauswahl Anlass, Kına-Tipp
+  nur bei Kına, Leerseite mit Planer als erster Aktion.
+- Reality Checker: Lauf abgebrochen (Nutzungslimit). Ersatzweise selbst geprüft: 35 Seiten, normal und mit
+  „Bewegung reduzieren“, 0 Konsolenfehler, 0 Fehlerantworten, 0 verdeckte Inhalte, 0 externe Anfragen,
+  kein localStorage/sessionStorage/Cookie im Build; Planer-Regressionstest bestanden. Unabhängige Wiederholung steht aus.
